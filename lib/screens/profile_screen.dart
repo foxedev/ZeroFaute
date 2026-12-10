@@ -1,0 +1,99 @@
+import 'package:flutter/material.dart';
+
+import '../data/curriculum.dart';
+import '../main.dart';
+import '../services/progress.dart';
+
+class ProfileScreen extends StatelessWidget {
+  const ProfileScreen({super.key});
+
+  @override
+  Widget build(BuildContext context) {
+    final store = ProgressScope.of(context);
+    final next = nextLevel(store.xp);
+    final level = store.level;
+    final span = next == null ? 1 : next.minXp - level.minXp;
+    final progress = next == null ? 1.0 : (store.xp - level.minXp) / span;
+    final accuracy = store.answered == 0 ? 0 : (store.correct * 100 / store.answered).round();
+    final t = Theme.of(context).textTheme;
+    return ListView(
+      padding: const EdgeInsets.all(16),
+      children: [
+        Text('Mon profil', style: t.headlineMedium?.copyWith(fontWeight: FontWeight.bold)),
+        const SizedBox(height: 16),
+        Card(
+          child: Padding(
+            padding: const EdgeInsets.all(16),
+            child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
+              Text(level.title, style: t.headlineSmall),
+              const SizedBox(height: 4),
+              Text(next == null ? '${store.xp} XP · niveau maximum atteint 🎉' : '${store.xp} XP · prochain niveau : ${next.title} (${next.minXp} XP)'),
+              const SizedBox(height: 10),
+              LinearProgressIndicator(value: progress.clamp(0.0, 1.0), minHeight: 10, borderRadius: BorderRadius.circular(8)),
+            ]),
+          ),
+        ),
+        const SizedBox(height: 8),
+        Row(children: [
+          Expanded(child: _Stat(icon: Icons.local_fire_department, value: '${store.streak}', label: 'jours de suite')),
+          Expanded(child: _Stat(icon: Icons.track_changes, value: '$accuracy %', label: 'réussite')),
+          Expanded(child: _Stat(icon: Icons.quiz, value: '${store.answered}', label: 'exercices')),
+        ]),
+        const SizedBox(height: 16),
+        Text('Par module', style: t.titleLarge),
+        const SizedBox(height: 8),
+        for (final m in curriculum)
+          Builder(builder: (context) {
+            final done = m.lessons.where((l) => store.lessonBest.containsKey(l.id)).length;
+            return ListTile(
+              contentPadding: EdgeInsets.zero,
+              leading: Text(m.emoji, style: const TextStyle(fontSize: 24)),
+              title: Text(m.title),
+              subtitle: LinearProgressIndicator(value: done / m.lessons.length),
+              trailing: Text('$done/${m.lessons.length}'),
+            );
+          }),
+        const SizedBox(height: 16),
+        OutlinedButton.icon(
+          icon: const Icon(Icons.delete_outline),
+          label: const Text('Réinitialiser ma progression'),
+          onPressed: () async {
+            final ok = await showDialog<bool>(
+              context: context,
+              builder: (_) => AlertDialog(
+                title: const Text('Tout effacer ?'),
+                content: const Text('Votre XP, votre série et votre carnet d\'erreurs seront supprimés. Cette action est définitive.'),
+                actions: [
+                  TextButton(onPressed: () => Navigator.pop(context, false), child: const Text('Annuler')),
+                  FilledButton(onPressed: () => Navigator.pop(context, true), child: const Text('Effacer')),
+                ],
+              ),
+            );
+            if (ok == true) await store.reset();
+          },
+        ),
+      ],
+    );
+  }
+}
+
+class _Stat extends StatelessWidget {
+  const _Stat({required this.icon, required this.value, required this.label});
+  final IconData icon;
+  final String value;
+  final String label;
+
+  @override
+  Widget build(BuildContext context) {
+    return Card(
+      child: Padding(
+        padding: const EdgeInsets.symmetric(vertical: 14),
+        child: Column(children: [
+          Icon(icon),
+          Text(value, style: Theme.of(context).textTheme.titleLarge),
+          Text(label, style: Theme.of(context).textTheme.bodySmall),
+        ]),
+      ),
+    );
+  }
+}

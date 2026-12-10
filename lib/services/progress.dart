@@ -1,0 +1,190 @@
+import 'dart:convert';
+
+import 'package:flutter/foundation.dart';
+import 'package:shared_preferences/shared_preferences.dart';
+
+/// Intervalles de révision (en jours) de la méthode de Leitner, par « boîte ».
+const List<int> leitnerIntervals = [0, 1, 3, 7, 14, 30];
+
+class LeitnerEntry {
+  LeitnerEntry({required this.box, required this.due});
+  int box;
+  DateTime due;
+
+  Map<String, dynamic> toJson() => {'b': box, 'd': due.toIso8601String()};
+  factory LeitnerEntry.fromJson(Map<String, dynamic> j) =>
+      LeitnerEntry(box: j['b'] as int, due: DateTime.parse(j['d'] as String));
+}
+
+class HeroLevel {
+  const HeroLevel(this.title, this.minXp);
+  final String title;
+  final int minXp;
+}
+
+const List<HeroLevel> heroLevels = [
+  HeroLevel('Curieux', 0),
+  HeroLevel('Apprenti', 100),
+  HeroLevel('Autonome', 300),
+  HeroLevel('Confirmé', 700),
+  HeroLevel('Expert', 1200),
+  HeroLevel('Héros de la plume', 2000),
+];
+
+HeroLevel levelFor(int xp) {
+  var current = heroLevels.first;
+  for (final l in heroLevels) {
+    if (xp >= l.minXp) current = l;
+  }
+  return current;
+}
+
+HeroLevel? nextLevel(int xp) {
+  for (final l in heroLevels) {
+    if (l.minXp > xp) return l;
+  }
+  return null;
+}
+
+String dayKey(DateTime d) =>
+    '${d.year.toString().padLeft(4, '0')}-${d.month.toString().padLeft(2, '0')}-${d.day.toString().padLeft(2, '0')}';
+
+/// Calcule la nouvelle série de jours consécutifs.
+int nextStreak({required String? lastDay, required String today, required int streak}) {
+  if (lastDay == null) return 1;
+  if (lastDay == today) return streak == 0 ? 1 : streak;
+  final diff = DateTime.parse(today).difference(DateTime.parse(lastDay)).inDays;
+  return diff == 1 ? streak + 1 : 1;
+}
+
+/// Progression de l'utilisateur, persistée localement.
+class ProgressStore extends ChangeNotifier {
+  ProgressStore([SharedPreferences? prefs]) : _prefs = prefs;
+
+  static const _key = 'progress_v1';
+  SharedPreferences? _prefs;
+
+  int xp = 0;
+  int streak = 0;
+  String? lastDay;
+  int answered = 0;
+  int correct = 0;
+  int mastered = 0;
+
+  /// Meilleur score (en %) par leçon.
+  final Map<String, int> lessonBest = {};
+
+  /// Carnet d'erreurs : clé d'exercice → état Leitner.
+  final Map<String, LeitnerEntry> mistakes = {};
+
+  Future<void> load() async {
+    _prefs ??= await SharedPreferences.getInstance();
+    final raw = _prefs!.getString(_key);
+    if (raw == null) return;
+    try {
+      final j = jsonDecode(raw) as Map<String, dynamic>;
+      xp = j['xp'] as int? ?? 0;
+      streak = j['streak'] as int? ?? 0;
+      lastDay = j['lastDay'] as String?;
+      answered = j['answered'] as int? ?? 0;
+      correct = j['correct'] as int? ?? 0;
+      mastered = j['mastered'] as int? ?? 0;
+      lessonBest
+        ..clear()
+        ..addAll((j['best'] as Map<String, dynamic>? ?? {}).map((k, v) => MapEntry(k, v as int)));
+      mistakes
+        ..clear()
+        ..addAll((j['mistakes'] as Map<String, dynamic>? ?? {})
+            .map((k, v) => MapEntry(k, LeitnerEntry.fromJson(v as Map<String, dynamic>))));
+    } catch (_) {
+      // Données corrompues : on repart de zéro plutôt que de planter.
+    }
+    notifyListeners();
+  }
+
+  Future<void> _save() async {
+    _prefs ??= await SharedPreferences.getInstance();
+    await _prefs!.setString(
+      _key,
+      jsonEncode({
+        'xp': xp,
+        'streak': streak,
+        'lastDay': lastDay,
+        'answered': answered,
+        'correct': correct,
+        'mastered': mastered,
+        'best': lessonBest,
+        'mistakes': mistakes.map((k, v) => MapEntry(k, v.toJson())),
+      }),
+    );
+  }
+
+  HeroLevel get level => levelFor(xp);
+
+  /// Enregistre le résultat d'un exercice dans le carnet d'erreurs (Leitner).
+  void recordAnswer(String key, bool isCorrect, {DateTime? now}) {
+    final t = now ?? DateTime.now();
+    answered++;
+    if (isCorrect) correct++;
+    final entry = mistakes[key];
+    if (!isCorrect) {
+      mistakes[key] = LeitnerEntry(box: 0, due: t);
+    } else if (entry != null) {
+      final box = entry.box + 1;
+      if (box >= leitnerIntervals.length) {
+        mistakes.remove(key);
+        mastered++;
+      } else {
+        mistakes[key] = LeitnerEntry(box: box, due: t.add(Duration(days: leitnerIntervals[box])));
+      }
+    }
+  }
+
+  /// Clés des exercices à réviser maintenant.
+  List<String> dueKeys({DateTime? now}) {
+    final t = now ?? DateTime.now();
+    final due = mistakes.entries.where((e) => !e.value.due.isAfter(t)).toList()
+      ..sort((a, b) => a.value.due.compareTo(b.value.due));
+    return [for (final e in due) e.key];
+  }
+
+  /// Termine une session : attribue l'XP, met à jour la série et le meilleur score.
+  Future<int> finishSession({String? lessonId, required int total, required int good, DateTime? now}) async {
+    final t = now ?? DateTime.now();
+    final percent = total == 0 ? 0 : (good * 100 / total).round();
+    var gained = good * 10;
+    if (total > 0 && good == total) gained += 20; // bonus « sans faute »
+    xp += gained;
+    streak = nextStreak(lastDay: lastDay, today: dayKey(t), streak: streak);
+    lastDay = dayKey(t);
+    if (lessonId != null && percent > (lessonBest[lessonId] ?? -1)) {
+      lessonBest[lessonId] = percent;
+    }
+    notifyListeners();
+    await _save();
+    return gained;
+  }
+
+  Future<void> reset() async {
+    xp = 0;
+    streak = 0;
+    lastDay = null;
+    answered = 0;
+    correct = 0;
+    mastered = 0;
+    lessonBest.clear();
+    mistakes.clear();
+    notifyListeners();
+    await _save();
+  }
+
+  /// 0 à 3 étoiles selon le meilleur score d'une leçon.
+  int starsFor(String lessonId) {
+    final p = lessonBest[lessonId];
+    if (p == null) return 0;
+    if (p >= 95) return 3;
+    if (p >= 80) return 2;
+    if (p >= 50) return 1;
+    return 0;
+  }
+}

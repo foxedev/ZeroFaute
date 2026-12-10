@@ -1,0 +1,15 @@
+.dart_tool/
+.packages
+.pub-cache/
+.pub/
+build/
+.flutter-plugins
+.flutter-plugins-dependencies
+*.iml
+.idea/
+.vscode/
+.DS_Store
+# Les dossiers android/ et ios/ sont générés par `flutter create .`
+# (retirez ces lignes si vous souhaitez les versionner)
+coverage/
+pubspec.lock

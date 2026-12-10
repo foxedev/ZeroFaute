@@ -2,6 +2,7 @@ import 'package:flutter/material.dart';
 
 import '../data/curriculum.dart';
 import '../main.dart';
+import '../services/practice.dart';
 import '../services/progress.dart';
 
 class ProfileScreen extends StatelessWidget {
@@ -39,6 +40,14 @@ class ProfileScreen extends StatelessWidget {
           Expanded(child: _Stat(icon: Icons.track_changes, value: '$accuracy %', label: 'réussite')),
           Expanded(child: _Stat(icon: Icons.quiz, value: '${store.answered}', label: 'exercices')),
         ]),
+        if (store.examBest != null)
+          Card(
+            child: ListTile(
+              leading: const Icon(Icons.workspace_premium),
+              title: Text('Meilleur examen blanc : ${store.examBest} / 1000'),
+              subtitle: Text('Niveau indicatif : ${examLevel(store.examBest!)}'),
+            ),
+          ),
         const SizedBox(height: 16),
         Text('Par module', style: t.titleLarge),
         const SizedBox(height: 8),

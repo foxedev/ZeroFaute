@@ -1,5 +1,6 @@
 import '../models/exercise.dart';
 import '../models/lesson.dart';
+import 'bank.dart';
 import 'm10_pieges.dart';
 import 'm11_rediger.dart';
 import 'm1_bases.dart';
@@ -49,9 +50,16 @@ final Map<String, ExerciseRef> exerciseIndex = () {
       }
     }
   }
+  // La banque d'entraînement n'apparaît pas dans le parcours mais ses exercices
+  // sont indexés pour le carnet d'erreurs.
+  for (var i = 0; i < bankLesson.exercises.length; i++) {
+    final k = exerciseKey(bankLesson.id, i);
+    map[k] = ExerciseRef(k, bankLesson.exercises[i], bankLesson, bankModule);
+  }
   return map;
 }();
 
 List<Lesson> get allLessons => [for (final m in curriculum) ...m.lessons];
 
-int get totalExercises => exerciseIndex.length;
+/// Nombre d'exercices du parcours (hors banque d'entraînement).
+int get totalExercises => allLessons.fold(0, (n, l) => n + l.exercises.length);

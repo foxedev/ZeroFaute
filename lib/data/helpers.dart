@@ -9,3 +9,5 @@ const order = Exercise.order;
 const vf = Exercise.trueFalse;
 const assoc = Exercise.match;
 const dictee = Exercise.dictation;
+const spot = Exercise.spotMarked;
+const copie = Exercise.copy;

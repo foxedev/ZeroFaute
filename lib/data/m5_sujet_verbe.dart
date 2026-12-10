@@ -52,5 +52,41 @@ final module5 = CourseModule(
         order(['Les', 'fleurs', 'du', 'jardin', 'sentent', 'très', 'bon.'], 'Le sujet est « les fleurs ».'),
       ],
     ),
+    Lesson(
+      id: 'm5l2',
+      title: 'Entraînement : accord en nombre',
+      subtitle: 'Repérer les signaux du pluriel',
+      rules: const [
+        RuleCard(
+          'Les signaux du pluriel',
+          'Les mots les, des, ces, ses, mes, plusieurs, quelques, certains, différents, ainsi que tout nombre supérieur à 1, '
+              'annoncent un nom pluriel. « Chaque » et « aucun » sont toujours suivis du singulier.',
+          examples: ['plusieurs élèves', 'quelques amis', 'chaque élève', 'aucun problème'],
+          tip: 'Avant d\'écrire un nom, regardez le déterminant juste avant : il dit si le nom est singulier ou pluriel.',
+        ),
+        RuleCard(
+          'Plusieurs noms de genres différents',
+          'Quand un adjectif se rapporte à plusieurs noms de genres différents, il se met au masculin pluriel.',
+          examples: ['Mon père et ma mère sont inquiets.', 'Un garçon et une fille sérieux.'],
+        ),
+      ],
+      exercises: [
+        gap('Chaque ___ doit être respecté.', ['élève', 'élèves'], 0, '« Chaque » : singulier.'),
+        gap('Plusieurs ___ sont absents.', ['élève', 'élèves'], 1, '« Plusieurs » : pluriel.'),
+        gap('Quelques ___ ont réussi.', ['élève', 'élèves'], 1, '« Quelques » : pluriel.'),
+        gap('Mon père et ma mère sont très ___.', ['inquiet', 'inquiets', 'inquiète'], 1, 'Genres différents : masculin pluriel.'),
+        gap('Tous les ___ sont fermés ce jour-là.', ['magasin', 'magasins'], 1, '« Tous les » : pluriel.'),
+        gap('Chaque jour, elle ___ à vélo.', ['vient', 'viennent'], 0, 'Sujet « elle » : singulier.'),
+        typed('Des (cheval) ___ blancs.', ['chevaux'], '-al → -aux.'),
+        typed('Un garçon et une fille (sérieux) ___ se présentent.', ['sérieux'], 'Masculin pluriel : sérieux (invariable en -x).'),
+        spot('Les {enfant|enfants} jouent dans le jardin.', '« Les » annonce un pluriel.'),
+        spot('Plusieurs {étudiant|étudiants} {a|ont} échoué.', '« Plusieurs » : nom et verbe au pluriel.'),
+        spot('Chaque {élèves|élève} doit apporter son cahier.', '« Chaque » : nom au singulier.'),
+        spot('Ces {livre|livres} sont {intéressant|intéressants}.', 'Nom et adjectif au pluriel.'),
+        spot('Aucun élève n\'est absent.', 'Phrase correcte : « aucun » + singulier.'),
+        order(['Quelques', 'amis', 'sont', 'venus', 'hier', 'soir.'], '« Quelques » : nom et verbe au pluriel.'),
+        vf('« Chaque » est toujours suivi d\'un nom au singulier.', true, 'Chaque élève, chaque jour.'),
+      ],
+    ),
   ],
 );

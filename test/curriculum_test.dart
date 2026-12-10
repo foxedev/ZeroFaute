@@ -7,7 +7,7 @@ void main() {
     expect(curriculum.length, greaterThanOrEqualTo(11));
     final ids = allLessons.map((l) => l.id).toList();
     expect(ids.toSet().length, ids.length);
-    expect(totalExercises, greaterThan(150));
+    expect(totalExercises, greaterThan(280));
   });
 
   test('tous les types d\'exercices sont représentés', () {
@@ -20,6 +20,7 @@ void main() {
       test(ref.key, () {
         final e = ref.exercise;
         expect(e.explanation.trim(), isNotEmpty, reason: 'explication manquante');
+        expect(e.prompt.trim(), isNotEmpty);
         switch (e.type) {
           case ExerciseType.qcm:
           case ExerciseType.gap:
@@ -44,6 +45,15 @@ void main() {
             expect(e.answers.every((p) => p.contains('|')), isTrue);
           case ExerciseType.trueFalse:
             expect(e.prompt, isNotEmpty);
+          case ExerciseType.spot:
+            expect(e.options.length, greaterThan(2));
+            expect(e.wrongIndexes.length, lessThanOrEqualTo(3));
+            expect(e.wrongIndexes.length, e.answers.length);
+            for (final i in e.wrongIndexes) {
+              expect(i, inInclusiveRange(0, e.options.length - 1));
+            }
+          case ExerciseType.copy:
+            expect(e.answers.first.trim(), isNotEmpty);
         }
       });
     }

@@ -2,7 +2,7 @@ import 'package:flutter/material.dart';
 
 import '../data/curriculum.dart';
 import '../main.dart';
-import 'session_screen.dart';
+import 'launcher.dart';
 
 /// Carnet d'erreurs : révision espacée (méthode de Leitner).
 class ReviewScreen extends StatelessWidget {
@@ -35,18 +35,7 @@ class ReviewScreen extends StatelessWidget {
               FilledButton.icon(
                 icon: const Icon(Icons.replay),
                 label: const Text('Lancer la révision'),
-                onPressed: due.isEmpty
-                    ? null
-                    : () {
-                        final keys = due.take(15).toList();
-                        final items = [
-                          for (final k in keys)
-                            if (exerciseIndex[k] != null) SessionItem(k, exerciseIndex[k]!.exercise),
-                        ];
-                        Navigator.of(context).push(MaterialPageRoute<void>(
-                          builder: (_) => SessionScreen(title: 'Révision', items: items),
-                        ));
-                      },
+                onPressed: due.isEmpty ? null : () => startReview(context),
               ),
             ]),
           ),

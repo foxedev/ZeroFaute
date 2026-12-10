@@ -3,6 +3,7 @@ import 'package:flutter/material.dart';
 import 'assistant_screen.dart';
 import 'cheatsheet_screen.dart';
 import 'conjugator_screen.dart';
+import 'launcher.dart';
 
 class ToolsScreen extends StatelessWidget {
   const ToolsScreen({super.key});
@@ -17,6 +18,24 @@ class ToolsScreen extends StatelessWidget {
         const SizedBox(height: 4),
         const Text('Pour écrire sans faute au quotidien, hors ligne.'),
         const SizedBox(height: 16),
+        _ToolCard(
+          icon: Icons.local_fire_department,
+          title: 'Défi du jour',
+          text: 'Une dictée, trois phrases à corriger et une copie. 5 minutes, un nouveau défi chaque jour.',
+          onTap: () => startChallenge(context),
+        ),
+        _ToolCard(
+          icon: Icons.workspace_premium,
+          title: 'Examen blanc',
+          text: '15 phrases avec 0 à 3 fautes à repérer, puis 3 dictées. Score indicatif sur 1000.',
+          onTap: () => startExam(context),
+        ),
+        _ToolCard(
+          icon: Icons.insights,
+          title: 'Test de diagnostic',
+          text: '20 questions pour identifier vos points faibles et orienter votre parcours.',
+          onTap: () => startDiagnostic(context),
+        ),
         _ToolCard(
           icon: Icons.spellcheck,
           title: 'Assistant de relecture',

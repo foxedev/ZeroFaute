@@ -74,5 +74,39 @@ final module7 = CourseModule(
             'Avec avoir : accord avec le COD placé avant.'),
       ],
     ),
+    Lesson(
+      id: 'm7l3',
+      title: 'Entraînement : participe passé',
+      subtitle: 'COD avant ou après ? se = COD ou COI ?',
+      rules: const [
+        RuleCard(
+          'La méthode en 3 questions',
+          '1. Quel est l\'auxiliaire ? Être : accord avec le sujet. Avoir : question 2. '
+              '2. Y a-t-il un COD ? Posez « quoi ? » ou « qui ? » après le verbe. '
+              '3. Est-il placé AVANT le verbe ? Oui : accord avec lui. Non : invariable. '
+              'Pour un verbe pronominal, demandez si « se » est COD (se laver) ou COI (se parler, se téléphoner).',
+          examples: ['Les lettres qu\'il a écrites.', 'Il a écrit des lettres.', 'Elles se sont parlé.', 'Elle s\'est lavée.'],
+          tip: 'Verbes pronominaux « sans accord » : se parler, se téléphoner, se sourire, se plaire, se nuire, se succéder.',
+        ),
+      ],
+      exercises: [
+        gap('Les lettres qu\'elle a ___ sont arrivées.', ['écrit', 'écrites'], 1, 'COD « que » (= les lettres) avant.'),
+        gap('Elle a ___ les lettres hier.', ['écrit', 'écrites'], 0, 'COD après le verbe : invariable.'),
+        gap('Quelle robe as-tu ___ ?', ['choisi', 'choisie'], 1, 'COD « quelle robe » placé avant.'),
+        gap('Voici les photos que j\'ai ___.', ['prises', 'pris'], 0, 'COD « que » (= les photos) avant.'),
+        gap('Elles se sont ___ la main.', ['serré', 'serrées'], 0, 'COD « la main » après : invariable.'),
+        gap('Ils se sont ___ hier soir.', ['téléphoné', 'téléphonés'], 0, 'On téléphone à quelqu\'un : « se » est COI.'),
+        gap('Paul et Marc, nous nous sommes ___ à huit heures.', ['réveillés', 'réveillé'], 0, '« se » est COD : accord avec nous (masculin pluriel).'),
+        gap('Les efforts qu\'il a ___ ont payé.', ['fait', 'faits'], 1, 'COD « que » (= les efforts) avant.'),
+        gap('Elle est ___ chez sa tante.', ['allé', 'allée'], 1, 'Être : accord avec le sujet féminin.'),
+        typed('Les erreurs qu\'il a (commettre) ___ sont graves.', ['commises'], 'COD « que » (= les erreurs) avant.'),
+        typed('Marie et Paul sont (rester) ___ à la maison.', ['restés'], 'Être : masculin pluriel.'),
+        spot('Les fleurs que j\'ai {cueilli|cueillies} sont belles.', 'COD « que » (= les fleurs) avant.'),
+        spot('Elle a {cueillies|cueilli} des fleurs.', 'COD « des fleurs » après : invariable.'),
+        spot('Les voisins se sont {salué|salués}.', '« se » est COD : accord avec « les voisins ».'),
+        spot('Ils se sont {parlés|parlé} hier.', 'On parle à quelqu\'un : « se » est COI, invariable.'),
+        vf('Un participe passé employé seul (« une porte ouverte ») s\'accorde comme un adjectif.', true, 'Il s\'accorde avec le nom.'),
+      ],
+    ),
   ],
 );

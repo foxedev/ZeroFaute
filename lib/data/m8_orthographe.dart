@@ -26,6 +26,12 @@ final module8 = CourseModule(
           examples: ['ampoule', 'important', 'emporter'],
         ),
         RuleCard(
+          'Orthographe traditionnelle ou rectifiée ?',
+          'Les rectifications de 1990 (ognon pour oignon, nénufar pour nénuphar, trois-cents avec trait d\'union…) sont recommandées '
+              'par l\'Académie française : les deux graphies sont admises. L\'application utilise la graphie traditionnelle, la plus courante. '
+              'Pour un examen précis, vérifiez ses consignes sur ce point.',
+        ),
+        RuleCard(
           'Mots à retenir',
           'aujourd\'hui (une seule apostrophe, pas de trait d\'union), rythme, intéressant, parmi, quelqu\'un, quelquefois, '
               'dilemme, quand même, sincèrement, réponse, atmosphère, hiver, hôpital.',

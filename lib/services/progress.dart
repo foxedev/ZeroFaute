@@ -71,6 +71,16 @@ class ProgressStore extends ChangeNotifier {
   int correct = 0;
   int mastered = 0;
 
+  /// Diagnostic : score (en %) par module, null tant qu'il n'est pas passé.
+  Map<String, int>? diagnostic;
+
+  /// Meilleur score de l'examen blanc (sur 1000) et date du dernier passage.
+  int? examBest;
+  String? lastExamDay;
+
+  /// Jour du dernier défi quotidien terminé.
+  String? lastChallengeDay;
+
   /// Meilleur score (en %) par leçon.
   final Map<String, int> lessonBest = {};
 
@@ -89,6 +99,10 @@ class ProgressStore extends ChangeNotifier {
       answered = j['answered'] as int? ?? 0;
       correct = j['correct'] as int? ?? 0;
       mastered = j['mastered'] as int? ?? 0;
+      diagnostic = (j['diagnostic'] as Map<String, dynamic>?)?.map((k, v) => MapEntry(k, v as int));
+      examBest = j['examBest'] as int?;
+      lastExamDay = j['lastExamDay'] as String?;
+      lastChallengeDay = j['lastChallengeDay'] as String?;
       lessonBest
         ..clear()
         ..addAll((j['best'] as Map<String, dynamic>? ?? {}).map((k, v) => MapEntry(k, v as int)));
@@ -113,6 +127,10 @@ class ProgressStore extends ChangeNotifier {
         'answered': answered,
         'correct': correct,
         'mastered': mastered,
+        'diagnostic': diagnostic,
+        'examBest': examBest,
+        'lastExamDay': lastExamDay,
+        'lastChallengeDay': lastChallengeDay,
         'best': lessonBest,
         'mistakes': mistakes.map((k, v) => MapEntry(k, v.toJson())),
       }),
@@ -122,10 +140,14 @@ class ProgressStore extends ChangeNotifier {
   HeroLevel get level => levelFor(xp);
 
   /// Enregistre le résultat d'un exercice dans le carnet d'erreurs (Leitner).
-  void recordAnswer(String key, bool isCorrect, {DateTime? now}) {
+  ///
+  /// [countStats] = false pour un rattrapage dans la même séance (pas compté deux fois).
+  void recordAnswer(String key, bool isCorrect, {DateTime? now, bool countStats = true}) {
     final t = now ?? DateTime.now();
-    answered++;
-    if (isCorrect) correct++;
+    if (countStats) {
+      answered++;
+      if (isCorrect) correct++;
+    }
     final entry = mistakes[key];
     if (!isCorrect) {
       mistakes[key] = LeitnerEntry(box: 0, due: t);
@@ -165,6 +187,30 @@ class ProgressStore extends ChangeNotifier {
     return gained;
   }
 
+  /// Enregistre le résultat du test de diagnostic.
+  Future<void> completeDiagnostic(Map<String, int> moduleScores) async {
+    diagnostic = Map.of(moduleScores);
+    notifyListeners();
+    await _save();
+  }
+
+  /// Enregistre un examen blanc (score sur 1000).
+  Future<void> completeExam(int score, {DateTime? now}) async {
+    if (score > (examBest ?? -1)) examBest = score;
+    lastExamDay = dayKey(now ?? DateTime.now());
+    notifyListeners();
+    await _save();
+  }
+
+  Future<void> completeChallenge({DateTime? now}) async {
+    lastChallengeDay = dayKey(now ?? DateTime.now());
+    notifyListeners();
+    await _save();
+  }
+
+  /// Leçons terminées (au moins une séance).
+  int get lessonsDone => lessonBest.keys.where((k) => k != 'bank').length;
+
   Future<void> reset() async {
     xp = 0;
     streak = 0;
@@ -172,6 +218,10 @@ class ProgressStore extends ChangeNotifier {
     answered = 0;
     correct = 0;
     mastered = 0;
+    diagnostic = null;
+    examBest = null;
+    lastExamDay = null;
+    lastChallengeDay = null;
     lessonBest.clear();
     mistakes.clear();
     notifyListeners();

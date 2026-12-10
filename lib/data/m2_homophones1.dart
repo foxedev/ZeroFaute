@@ -87,5 +87,47 @@ final module2 = CourseModule(
             'Le test de remplacement lève presque tous les doutes.'),
       ],
     ),
+    Lesson(
+      id: 'm2l3',
+      title: 'Entraînement : a / à et des / dès',
+      subtitle: 'L\'erreur n°1 des Français, travaillée à fond',
+      rules: const [
+        RuleCard(
+          'a / à : les repères en plus',
+          '« à » s\'écrit dans de nombreuses locutions : à peu près, à peine, à cause de, à côté de, à bientôt, tout à fait, penser à, parler à. '
+              '« a » est toujours le verbe avoir : il a mal, elle a faim, il a dit.',
+          examples: ['à peine', 'à cause du bruit', 'penser à son avenir', 'Il a mal à la tête.'],
+          tip: 'Dans « Il a mal à la tête », les deux sont présents : le premier se remplace par « avait », pas le second.',
+        ),
+        RuleCard(
+          'des / dès',
+          '« dès » signifie « à partir de » ou « aussitôt que » et prend un accent grave : dès demain, dès que, dès lors. '
+              '« des » est un article pluriel (des amis) ou « de + les » (parler des vacances).',
+          examples: ['dès demain', 'dès que tu arrives', 'des amis', 'Je parle des vacances.'],
+          tip: 'Test : remplacez par « à partir de ». Si cela marche, c\'est « dès ».',
+        ),
+      ],
+      exercises: [
+        gap('___ demain, je commence.', ['Des', 'Dès'], 1, '« À partir de demain » : dès.'),
+        gap('Il a ___ amis partout.', ['des', 'dès'], 0, 'Article pluriel : des amis.'),
+        gap('___ que tu arrives, appelle-moi.', ['Des', 'Dès'], 1, '« Aussitôt que » : dès que.'),
+        gap('Elle parle ___ vacances.', ['des', 'dès'], 0, 'Parler de + les vacances : des.'),
+        gap('Il ___ gagné le match.', ['a', 'à'], 0, 'Il avait gagné : verbe avoir.'),
+        gap('Il pense ___ son avenir.', ['a', 'à'], 1, 'Penser à : préposition.'),
+        gap('C\'est ___ peu près fini.', ['a', 'à'], 1, 'Locution : à peu près.'),
+        gap('Elle a mal ___ la tête.', ['a', 'à'], 1, 'Avoir mal à : préposition.'),
+        qcm('Quelle phrase est correcte ?', [
+          'Il a dit a son frère de venir.',
+          'Il a dit à son frère de venir.',
+          'Il à dit à son frère de venir.'
+        ], 1, 'a (avoir) puis à (préposition devant « son frère »).'),
+        typed('Il ___ (avoir) peur ___ cause du bruit. (deux mots séparés par un espace)', ['a à'],
+            'Il avait peur : a. À cause de : à.'),
+        spot('Il {à|a} beaucoup à faire dès demain.', 'Il avait beaucoup à faire : verbe avoir, sans accent.'),
+        spot('Elle a {a|à} peine commencé.', 'Locution : à peine.'),
+        spot('{Des|Dès} qu\'il pleut, nous rentrons.', 'Aussitôt qu\'il pleut : dès que.'),
+        vf('« Des » peut remplacer « dès » dans « dès demain ».', false, 'Il faut « dès » : à partir de demain.'),
+      ],
+    ),
   ],
 );

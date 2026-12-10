@@ -11,11 +11,20 @@ const _koColor = Color(0xFFD64545);
 /// Affiche un exercice, gère la saisie, la vérification et le retour pédagogique.
 /// Appelle [onContinue] avec le résultat quand l'utilisateur passe à la suite.
 class ExerciseView extends StatefulWidget {
-  const ExerciseView({super.key, required this.exercise, required this.onContinue, this.isLast = false});
+  const ExerciseView({
+    super.key,
+    required this.exercise,
+    required this.onContinue,
+    this.isLast = false,
+    this.retryOnWrong = false,
+  });
 
   final Exercise exercise;
   final ValueChanged<bool> onContinue;
   final bool isLast;
+
+  /// Vrai si une erreur sur le dernier exercice déclenche un rattrapage (le bouton reste « Continuer »).
+  final bool retryOnWrong;
 
   @override
   State<ExerciseView> createState() => _ExerciseViewState();
@@ -39,6 +48,12 @@ class _ExerciseViewState extends State<ExerciseView> {
   // ordre
   late List<String> _pool;
   final List<int> _chosen = [];
+
+  // repérer les fautes
+  final Set<int> _spotSel = {};
+
+  // copie de mémoire
+  bool _copyHidden = false;
 
   // associer
   late List<String> _lefts;
@@ -100,6 +115,10 @@ class _ExerciseViewState extends State<ExerciseView> {
       case ExerciseType.typed:
       case ExerciseType.dictation:
         return _text.text.trim().isNotEmpty;
+      case ExerciseType.copy:
+        return _copyHidden && _text.text.trim().isNotEmpty;
+      case ExerciseType.spot:
+        return true; // aucune sélection = « la phrase est correcte »
       case ExerciseType.findError:
         return _selected != null;
       case ExerciseType.order:
@@ -119,7 +138,10 @@ class _ExerciseViewState extends State<ExerciseView> {
         ok = _selected == ex.correctIndex;
       case ExerciseType.typed:
       case ExerciseType.dictation:
+      case ExerciseType.copy:
         ok = ex.checkText(_text.text);
+      case ExerciseType.spot:
+        ok = _spotSel.length == ex.wrongIndexes.length && _spotSel.containsAll(ex.wrongIndexes);
       case ExerciseType.findError:
         ok = _selected == ex.correctIndex;
       case ExerciseType.order:
@@ -216,6 +238,51 @@ class _ExerciseViewState extends State<ExerciseView> {
               ),
               child: const Text('Afficher le texte'),
             ),
+        ]);
+      case ExerciseType.spot:
+        return Column(crossAxisAlignment: CrossAxisAlignment.stretch, children: [
+          Text(ex.prompt, style: t.titleLarge),
+          const SizedBox(height: 4),
+          Text('Si la phrase est correcte, ne touchez rien et vérifiez.', style: t.bodySmall),
+          const SizedBox(height: 16),
+          Wrap(
+            spacing: 8,
+            runSpacing: 8,
+            children: [
+              for (var i = 0; i < ex.options.length; i++)
+                FilterChip(
+                  label: Text(ex.options[i], style: const TextStyle(fontSize: 18)),
+                  selected: _spotSel.contains(i),
+                  onSelected: _checked
+                      ? null
+                      : (v) => setState(() => v ? _spotSel.add(i) : _spotSel.remove(i)),
+                  side: _checked && ex.wrongIndexes.contains(i)
+                      ? const BorderSide(color: _okColor, width: 2)
+                      : _checked && _spotSel.contains(i)
+                          ? const BorderSide(color: _koColor, width: 2)
+                          : null,
+                ),
+            ],
+          ),
+        ]);
+      case ExerciseType.copy:
+        return Column(crossAxisAlignment: CrossAxisAlignment.stretch, children: [
+          Text(ex.prompt, style: t.titleLarge),
+          const SizedBox(height: 16),
+          if (!_copyHidden && !_checked) ...[
+            Card(
+              child: Padding(
+                padding: const EdgeInsets.all(16),
+                child: Text(ex.answers.first, style: t.headlineSmall),
+              ),
+            ),
+            const SizedBox(height: 12),
+            FilledButton.tonal(
+              onPressed: () => setState(() => _copyHidden = true),
+              child: const Text('Je l\'ai mémorisée : masquer'),
+            ),
+          ] else
+            _answerField('Réécrivez la phrase', lines: 3),
         ]);
       case ExerciseType.findError:
         return Column(crossAxisAlignment: CrossAxisAlignment.stretch, children: [
@@ -443,7 +510,7 @@ class _ExerciseViewState extends State<ExerciseView> {
               if (!_correct) ...[
                 const SizedBox(height: 6),
                 Text('Bonne réponse :', style: TextStyle(color: scheme.onSurfaceVariant)),
-                if (ex.type == ExerciseType.dictation) _dictationDiff() else Text(ex.correctAnswerText, style: const TextStyle(fontWeight: FontWeight.bold, fontSize: 17)),
+                if (ex.type == ExerciseType.dictation || ex.type == ExerciseType.copy) _dictationDiff() else Text(ex.correctAnswerText, style: const TextStyle(fontWeight: FontWeight.bold, fontSize: 17)),
               ],
               const SizedBox(height: 6),
               Text(ex.explanation),
@@ -454,7 +521,7 @@ class _ExerciseViewState extends State<ExerciseView> {
                 child: FilledButton(
                   style: FilledButton.styleFrom(backgroundColor: color),
                   onPressed: () => widget.onContinue(_correct),
-                  child: Text(widget.isLast ? 'Terminer' : 'Continuer'),
+                  child: Text(widget.isLast && (_correct || !widget.retryOnWrong) ? 'Terminer' : 'Continuer'),
                 ),
               ),
             ],
@@ -564,5 +631,7 @@ class _TypeChip extends StatelessWidget {
         ExerciseType.trueFalse => Icons.rule,
         ExerciseType.match => Icons.link,
         ExerciseType.dictation => Icons.hearing,
+        ExerciseType.spot => Icons.zoom_in,
+        ExerciseType.copy => Icons.draw,
       };
 }

@@ -3,6 +3,8 @@ import 'package:flutter/material.dart';
 import '../data/curriculum.dart';
 import '../main.dart';
 import '../models/lesson.dart';
+import '../services/coach.dart';
+import 'launcher.dart';
 import 'lesson_screen.dart';
 
 class PathScreen extends StatelessWidget {
@@ -22,6 +24,7 @@ class PathScreen extends StatelessWidget {
         const SizedBox(height: 8),
         LinearProgressIndicator(value: total == 0 ? 0 : done / total, minHeight: 8, borderRadius: BorderRadius.circular(8)),
         const SizedBox(height: 16),
+        const _PlanCard(),
         for (final m in curriculum) _ModuleCard(module: m),
       ],
     );
@@ -80,5 +83,44 @@ class _Stars extends StatelessWidget {
       for (var i = 0; i < 3; i++)
         Icon(i < count ? Icons.star : Icons.star_border, size: 18, color: i < count ? Colors.amber : Theme.of(context).disabledColor),
     ]);
+  }
+}
+
+/// Plan du jour : les 3 prochaines étapes les plus utiles.
+class _PlanCard extends StatelessWidget {
+  const _PlanCard();
+
+  @override
+  Widget build(BuildContext context) {
+    final store = ProgressScope.of(context);
+    final plan = dailyPlan(store);
+    final scheme = Theme.of(context).colorScheme;
+    if (plan.isEmpty) return const SizedBox.shrink();
+    final minutes = plan.fold<int>(0, (n, r) => n + r.minutes);
+    return Card(
+      color: scheme.primaryContainer,
+      margin: const EdgeInsets.only(bottom: 14),
+      child: Padding(
+        padding: const EdgeInsets.all(14),
+        child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
+          Row(children: [
+            const Icon(Icons.flag),
+            const SizedBox(width: 8),
+            Expanded(child: Text('Mon plan du jour', style: Theme.of(context).textTheme.titleLarge)),
+            Text('≈ $minutes min'),
+          ]),
+          const SizedBox(height: 4),
+          for (final r in plan)
+            ListTile(
+              contentPadding: EdgeInsets.zero,
+              dense: true,
+              title: Text(r.title, style: const TextStyle(fontWeight: FontWeight.w600)),
+              subtitle: Text(r.subtitle),
+              trailing: const Icon(Icons.chevron_right),
+              onTap: () => openRecommendation(context, r),
+            ),
+        ]),
+      ),
+    );
   }
 }

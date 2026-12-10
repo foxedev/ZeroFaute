@@ -7,7 +7,9 @@ enum ExerciseType {
   order('Remettre dans l\'ordre'),
   trueFalse('Vrai ou faux'),
   match('Associer'),
-  dictation('Dictée');
+  dictation('Dictée'),
+  spot('Repérer les fautes'),
+  copy('Copie de mémoire');
 
   const ExerciseType(this.label);
   final String label;
@@ -34,6 +36,7 @@ class Exercise {
     this.answers = const [],
     this.correctIndex = 0,
     this.truth = true,
+    this.wrongIndexes = const [],
   });
 
   final ExerciseType type;
@@ -49,6 +52,9 @@ class Exercise {
   final List<String> answers;
   final int correctIndex;
   final bool truth;
+
+  /// Positions des mots fautifs (type [spot]) ; vide = phrase correcte.
+  final List<int> wrongIndexes;
 
   /// QCM : une question, plusieurs choix, un seul correct.
   factory Exercise.qcm(
@@ -114,6 +120,42 @@ class Exercise {
           answers: pairs,
           explanation: why);
 
+  /// Repérer 0 à 3 fautes dans une phrase (format des examens d'orthographe).
+  /// Syntaxe : les mots fautifs s'écrivent `{faute|correction}` dans [marked].
+  /// Exemple : `Les enfants {son|sont} partis.`
+  factory Exercise.spotMarked(String marked, String why) {
+    final wrongIdx = <int>[];
+    final fixes = <String>[];
+    final words = <String>[];
+    final re = RegExp(r'\{([^|}]+)\|([^}]+)\}');
+    final tokens = marked.split(' ');
+    for (var i = 0; i < tokens.length; i++) {
+      final m = re.firstMatch(tokens[i]);
+      if (m == null) {
+        words.add(tokens[i]);
+        continue;
+      }
+      wrongIdx.add(i);
+      fixes.add('${m[1]} → ${m[2]}');
+      words.add(tokens[i].replaceAllMapped(re, (x) => x[1]!));
+    }
+    return Exercise._(
+      type: ExerciseType.spot,
+      prompt: 'Touchez les mots fautifs (il peut y en avoir 0, 1, 2 ou 3).',
+      options: words,
+      answers: fixes,
+      wrongIndexes: wrongIdx,
+      explanation: why,
+    );
+  }
+
+  /// Copie de mémoire : lire la phrase, la masquer, puis la réécrire sans faute.
+  factory Exercise.copy(String text, String why) => Exercise._(
+      type: ExerciseType.copy,
+      prompt: 'Lisez attentivement la phrase, puis réécrivez-la de mémoire.',
+      answers: [text],
+      explanation: why);
+
   /// Dictée : la phrase est lue à voix haute, il faut l'écrire sans faute.
   factory Exercise.dictation(String text, String why) => Exercise._(
       type: ExerciseType.dictation,
@@ -129,7 +171,10 @@ class Exercise {
         return options[correctIndex];
       case ExerciseType.typed:
       case ExerciseType.dictation:
+      case ExerciseType.copy:
         return answers.first;
+      case ExerciseType.spot:
+        return wrongIndexes.isEmpty ? 'Aucune faute : la phrase est correcte.' : answers.join('\n');
       case ExerciseType.findError:
         return '${options[correctIndex]} → ${answers.first}';
       case ExerciseType.order:
@@ -141,7 +186,7 @@ class Exercise {
     }
   }
 
-  /// Vérifie une saisie texte (types [typed] et [dictation]).
+  /// Vérifie une saisie texte (types [typed], [dictation] et [copy]).
   bool checkText(String input) {
     final n = normalizeAnswer(input);
     return answers.any((a) => normalizeAnswer(a) == n);

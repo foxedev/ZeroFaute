@@ -33,6 +33,13 @@ final module7 = CourseModule(
           'Elle a oublié de fermer la porte.',
           'Elle a oublié de fermez la porte.'
         ], 1, 'De + verbe → infinitif.'),
+        gap('Il est ___ hier.', ['arrivé', 'arriver', 'arrivez'], 0, 'Il est vendu ? Oui : participe passé.'),
+        gap('Pensez à ___ vos affaires.', ['ranger', 'rangé', 'rangez'], 0, 'Après « à » : infinitif.'),
+        gap('___ vos affaires, s\'il vous plaît.', ['Ranger', 'Rangé', 'Rangez'], 2, 'Impératif à « vous » : -ez.'),
+        gap('Elle a fini de ___.', ['travailler', 'travaillé'], 0, 'Après « de » : infinitif.'),
+        spot('Je vais {acheté|acheter} du pain.', 'Je vais vendre : infinitif.'),
+        spot('Nous avons {travailler|travaillé} toute la journée.', 'Nous avons vendu : participe passé.'),
+        spot('Vous {voulé|voulez} venir ?', 'Sujet « vous » : -ez.'),
       ],
     ),
     Lesson(
@@ -72,6 +79,9 @@ final module7 = CourseModule(
         err('Nous avons vues un beau film.', 2, 'vu', 'COD après le verbe : invariable.'),
         vf('Avec l\'auxiliaire avoir, le participe passé s\'accorde toujours avec le sujet.', false,
             'Avec avoir : accord avec le COD placé avant.'),
+        gap('Les chansons que tu as ___ étaient belles.', ['chanté', 'chantées'], 1, 'COD « que » (= les chansons) placé avant.'),
+        typed('Elles se sont (laver) ___ les cheveux.', ['lavé'], 'COD « les cheveux » placé après : invariable.'),
+        spot('Ma sœur est {arrivé|arrivée} en retard.', 'Avec être : accord avec le sujet féminin.'),
       ],
     ),
     Lesson(
@@ -106,6 +116,46 @@ final module7 = CourseModule(
         spot('Les voisins se sont {salué|salués}.', '« se » est COD : accord avec « les voisins ».'),
         spot('Ils se sont {parlés|parlé} hier.', 'On parle à quelqu\'un : « se » est COI, invariable.'),
         vf('Un participe passé employé seul (« une porte ouverte ») s\'accorde comme un adjectif.', true, 'Il s\'accorde avec le nom.'),
+      ],
+    ),
+    Lesson(
+      id: 'm7l4',
+      title: 'Participe présent ou adjectif verbal ?',
+      subtitle: 'fatiguant / fatigant, négligeant / négligent…',
+      rules: const [
+        RuleCard(
+          'Deux formes, deux rôles',
+          'Le participe présent (en -ant) exprime une action ; il est invariable et souvent suivi d\'un complément. '
+              'L\'adjectif verbal exprime une qualité ; il s\'accorde comme un adjectif.',
+          examples: ['Les élèves négligeant leurs devoirs…', 'Des élèves négligents.'],
+          tip: 'Test : remplacez par un autre adjectif (« des élèves sérieux ») ou mettez au féminin. Si ça marche : adjectif verbal.',
+        ),
+        RuleCard(
+          'Les orthographes différentes',
+          '-quant → -cant : convainquant / convaincant, provoquant / provocant, communiquant / communicant. '
+              '-guant → -gant : fatiguant / fatigant, naviguant / navigant, intriguant / intrigant. '
+              '-ant → -ent : négligeant / négligent, différant / différent, précédant / précédent, excellant / excellent, influant / influent.',
+        ),
+      ],
+      exercises: [
+        gap('C\'est un travail très ___.', ['fatiguant', 'fatigant'], 1, 'Qualité : adjectif verbal fatigant.'),
+        gap('En se ___ trop, il est tombé malade.', ['fatiguant', 'fatigant'], 0, 'Action (« en… ») : participe présent.'),
+        gap('Ses arguments sont ___.', ['convainquants', 'convaincants'], 1, 'Qualité : adjectif verbal, accordé.'),
+        gap('___ ses collègues, il a obtenu leur accord.', ['Convainquant', 'Convaincant'], 0, 'Action avec complément : participe présent.'),
+        gap('Le jour ___ la fête, nous étions prêts.', ['précédant', 'précédent'], 0, 'Action avec complément (« la fête ») : participe présent.'),
+        gap('Il l\'a vu l\'année ___.', ['précédante', 'précédente'], 1, 'Adjectif : précédent(e).'),
+        gap('Ce sont des élèves ___.', ['négligeants', 'négligents'], 1, 'Qualité : adjectif verbal négligent.'),
+        gap('Ce résultat est ___ du précédent.', ['différant', 'différent'], 1, 'Qualité : adjectif différent.'),
+        gap('Le personnel ___ assure la sécurité à bord.', ['naviguant', 'navigant'], 1, 'Adjectif : navigant.'),
+        qcm('Quelle phrase est correcte ?', ['Les enfants, riant aux éclats, couraient.', 'Les enfants, riants aux éclats, couraient.'], 0,
+            'Action avec complément : participe présent invariable.'),
+        spot('Ce discours était très {convainquant|convaincant}.', 'Qualité : adjectif verbal convaincant.'),
+        spot('Les jours {précédents|précédant} l\'examen, il a beaucoup révisé.', 'Action avec complément : participe présent.'),
+        spot('C\'est une personne {négligeante|négligente}.', 'Adjectif : négligent(e).'),
+        vf('Le participe présent (« en marchant ») est toujours invariable.', true, 'Seul l\'adjectif verbal s\'accorde.'),
+        assoc('Associez chaque participe présent à son adjectif verbal.',
+            ['fatiguant|fatigant', 'convainquant|convaincant', 'négligeant|négligent', 'précédant|précédent', 'différant|différent'],
+            'Retenez ces paires : l\'orthographe change.'),
       ],
     ),
   ],

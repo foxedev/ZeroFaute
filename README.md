@@ -6,21 +6,21 @@ Application mobile **Flutter** pour passer **de zéro à héros en français éc
 
 ## Ce que contient l'application
 
-### 1. Un parcours en 11 modules (27 leçons, ~290 exercices + banque d'entraînement)
+### 1. Un parcours en 11 modules (37 leçons, 96 fiches de cours, 559 exercices + banque de 49 dictées, copies et phrases d'examen)
 
 | # | Module | Ce qu'on y apprend |
 |---|--------|--------------------|
 | 1 | 🌱 Les bases | accents, cédille, tréma, élision, lettres muettes |
-| 2 | 👂 Homophones (1/2) | a/à, et/est, on/ont, son/sont, ou/où |
-| 3 | 🔎 Homophones (2/2) | ce/se, ces/ses, c'est/s'est, ça/sa, la/l'a/là, leur/leurs, quel/qu'elle, peu/peut, quand/quant, tout/tous |
-| 4 | 🧩 Groupe nominal | pluriel des noms, féminin des adjectifs, couleurs, vingt/cent/mille |
-| 5 | 🔗 Sujet-verbe | sujet éloigné, inversé, collectif, « qui » |
-| 6 | ⏳ Conjugaison | présent, imparfait, passé composé, futur, conditionnel, impératif, subjonctif |
-| 7 | ✍️ é / er / ez et participe passé | test « vendre / vendu », accord avec être, avoir, pronominaux |
-| 8 | 📚 Orthographe d'usage | doubles consonnes, mots piégeux, adverbes en -ment |
-| 9 | ✒️ Ponctuation et typographie | virgule, espaces insécables, majuscules, nombres, abréviations |
-| 10 | ⚠️ Pièges et style | paronymes, pléonasmes, barbarismes, constructions fautives |
-| 11 | 🏆 Rédiger sans faute | connecteurs, courriel professionnel, relecture en 6 passes, dictées finales |
+| 2 | 👂 Homophones (1/2) | a/à, et/est, on/ont, son/sont, ou/où, des/dès (entraînement intensif) |
+| 3 | 🔎 Homophones (2/2) | ce/se, ces/ses, c'est/s'est, ça/sa, la/l'a/là, leur/leurs, quel/qu'elle, peu/peut, quand/quant, tout/tous, sans/s'en, si/s'y, ni/n'y, dans/d'en, mais/mes, homophones lexicaux (voie/voix, censé/sensé…) |
+| 4 | 🧩 Groupe nominal | pluriel des noms, féminin des adjectifs, couleurs, vingt/cent/mille, noms composés, demi, nu, même |
+| 5 | 🔗 Sujet-verbe | sujet éloigné, inversé, collectif, « qui », accord en nombre (entraînement) |
+| 6 | ⏳ Conjugaison | présent, imparfait, passé composé, futur, conditionnel, impératif, subjonctif, -ai/-ais, passé simple, plus-que-parfait, verbes pièges (résoudre, acquérir, appeler…) |
+| 7 | ✍️ é / er / ez et participe passé | test « vendre / vendu », accord avec être, avoir, pronominaux, entraînement intensif, participe présent / adjectif verbal |
+| 8 | 📚 Orthographe d'usage | doubles consonnes, mots piégeux, adverbes en -ment, accents qui changent le sens (du/dû, sur/sûr, à/a…) |
+| 9 | ✒️ Ponctuation et typographie | virgule, espaces insécables, majuscules, nombres, abréviations, traits d'union, « -t- » euphonique, inversion |
+| 10 | ⚠️ Pièges et style | paronymes, pléonasmes, barbarismes, constructions fautives, négation (« ne » oublié, ne… que) |
+| 11 | 🏆 Rédiger sans faute | connecteurs, courriel professionnel, relecture en 6 passes, dictées finales, lettre de motivation |
 
 Chaque leçon commence par une **fiche de cours** (règle, exemples, astuce mnémotechnique), puis enchaîne les exercices.
 
@@ -98,7 +98,7 @@ La dictée utilise [`flutter_tts`](https://pub.dev/packages/flutter_tts) et la v
 ```
 lib/
   main.dart                 point d'entrée, thème, accès à la progression
-  models/                   Exercise (8 types), Lesson, RuleCard, CourseModule
+  models/                   Exercise (10 types), Lesson, RuleCard, CourseModule
   data/                     le contenu pédagogique, un fichier par module
     helpers.dart            raccourcis : qcm(), gap(), typed(), err(), order(), vf(), assoc(), dictee()
     curriculum.dart         ordre du parcours, index des exercices
@@ -143,7 +143,7 @@ typed('Nous (manger) ___ ensemble.', ['mangeons'], 'Verbe en -ger : on garde le 
 
 - [ ] Rappel quotidien (notifications locales : `flutter_local_notifications` + fuseau horaire ; non disponible sur le web)
 - [ ] Plus de verbes irréguliers et verbes en -re dans le conjugueur
-- [ ] Modules : sigles et abréviations professionnelles, noms propres, lettres de motivation
+- [ ] Modules : sigles et abréviations professionnelles, noms propres
 - [ ] Export / import de la progression
 - [ ] Accessibilité : taille de texte réglable, police adaptée à la dyslexie
 - [ ] Relecture du contenu par un enseignant de français

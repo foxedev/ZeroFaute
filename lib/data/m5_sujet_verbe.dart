@@ -26,9 +26,11 @@ final module5 = CourseModule(
         ),
         RuleCard(
           'Collectifs et quantités',
-          'Après « la plupart de », « beaucoup de », « peu de », « un grand nombre de », le verbe est au pluriel. '
-              'Avec « la foule de », « un groupe de » + pluriel, l\'accord se fait avec le nom principal (foule, groupe).',
-          examples: ['La plupart des élèves ont réussi.', 'La foule applaudit.'],
+          'Après « la plupart de », « beaucoup de », « peu de », « trop de », le verbe se met au pluriel. '
+              'Avec un nom collectif précédé de « le », « la », « ce » (la foule des spectateurs, le groupe des élèves), '
+              'le verbe s\'accorde en général avec le collectif : singulier. '
+              'Avec « une foule de », « un grand nombre de », « une dizaine de », l\'accord suit le sens, le plus souvent au pluriel.',
+          examples: ['La plupart des élèves ont réussi.', 'La foule des spectateurs applaudit.', 'Un grand nombre de personnes sont venues.'],
         ),
         RuleCard(
           'Pronoms et « qui »',
@@ -50,6 +52,10 @@ final module5 = CourseModule(
         vf('Dans « La foule des spectateurs applaudit », le verbe s\'accorde avec « spectateurs ».', false,
             'Le sujet est « la foule » : singulier.'),
         order(['Les', 'fleurs', 'du', 'jardin', 'sentent', 'très', 'bon.'], 'Le sujet est « les fleurs ».'),
+        gap('C\'est toi qui ___ raison.', ['as', 'a'], 0, '« Qui » reprend « toi » : 2e personne.'),
+        gap('Les livres que lit mon frère ___ passionnants.', ['est', 'sont'], 1, 'Le sujet de « sont » est « les livres ».'),
+        spot('Les feuilles de cet arbre {tombe|tombent} en automne.', 'Le sujet est « les feuilles ».'),
+        spot('C\'est vous qui {a|avez} gagné.', '« Qui » reprend « vous » : vous avez.'),
       ],
     ),
     Lesson(

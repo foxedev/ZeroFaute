@@ -4,6 +4,8 @@ import 'assistant_screen.dart';
 import 'cheatsheet_screen.dart';
 import 'conjugator_screen.dart';
 import 'launcher.dart';
+import 'practice_screen.dart';
+import 'traps_screen.dart';
 
 class ToolsScreen extends StatelessWidget {
   const ToolsScreen({super.key});
@@ -16,18 +18,37 @@ class ToolsScreen extends StatelessWidget {
       children: [
         Text('Outils de rédaction', style: Theme.of(context).textTheme.headlineMedium?.copyWith(fontWeight: FontWeight.bold)),
         const SizedBox(height: 4),
-        const Text('Pour écrire sans faute au quotidien, hors ligne.'),
+        const Text('Pour écrire sans faute au quotidien.'),
         const SizedBox(height: 16),
+        _ToolCard(
+          icon: Icons.spellcheck,
+          title: 'Assistant de relecture',
+          text: 'Collez votre texte : analyse grammaticale en ligne (LanguageTool) et règles intégrées hors connexion, '
+              'puis relecture guidée passe par passe.',
+          onTap: () => open(const AssistantScreen()),
+        ),
+        _ToolCard(
+          icon: Icons.track_changes,
+          title: 'Mes pièges',
+          text: 'Les règles que vous ratez le plus, avec la question à vous poser : votre grille de relecture personnelle.',
+          onTap: () => open(const TrapsScreen()),
+        ),
         _ToolCard(
           icon: Icons.local_fire_department,
           title: 'Défi du jour',
-          text: 'Une dictée, trois phrases à corriger et une copie. 5 minutes, un nouveau défi chaque jour.',
+          text: 'Une dictée, trois phrases et un texte à corriger, une copie. 6 minutes, un nouveau défi chaque jour.',
           onTap: () => startChallenge(context),
+        ),
+        _ToolCard(
+          icon: Icons.all_inclusive,
+          title: 'Exercices à volonté',
+          text: 'Des phrases qui changent à chaque séance (accords, participes, é/er, nombres, homophones) et des textes longs à corriger.',
+          onTap: () => open(const PracticeScreen()),
         ),
         _ToolCard(
           icon: Icons.workspace_premium,
           title: 'Examen blanc',
-          text: '15 phrases avec 0 à 3 fautes à repérer, puis 3 dictées. Score indicatif sur 1000.',
+          text: '15 phrases et 2 textes avec 0 à 3 fautes à repérer, puis 3 dictées. Score indicatif sur 1000.',
           onTap: () => startExam(context),
         ),
         _ToolCard(
@@ -35,12 +56,6 @@ class ToolsScreen extends StatelessWidget {
           title: 'Test de diagnostic',
           text: '20 questions pour identifier vos points faibles et orienter votre parcours.',
           onTap: () => startDiagnostic(context),
-        ),
-        _ToolCard(
-          icon: Icons.spellcheck,
-          title: 'Assistant de relecture',
-          text: 'Collez votre texte : l\'assistant repère les fautes fréquentes (accents, homophones, typographie, pléonasmes) et explique chaque règle.',
-          onTap: () => open(const AssistantScreen()),
         ),
         _ToolCard(
           icon: Icons.menu_book,

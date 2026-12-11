@@ -4,6 +4,8 @@ import '../data/curriculum.dart';
 import '../main.dart';
 import '../services/practice.dart';
 import '../services/progress.dart';
+import '../services/traps.dart';
+import 'traps_screen.dart';
 
 class ProfileScreen extends StatelessWidget {
   const ProfileScreen({super.key});
@@ -48,6 +50,23 @@ class ProfileScreen extends StatelessWidget {
               subtitle: Text('Niveau indicatif : ${examLevel(store.examBest!)}'),
             ),
           ),
+        Builder(builder: (context) {
+          final traps = myTraps(store, max: 3);
+          return Card(
+            child: ListTile(
+              leading: const Icon(Icons.track_changes),
+              title: const Text('Mes pièges'),
+              subtitle: Text(traps.isEmpty
+                  ? 'Aucun piège identifié pour l\'instant.'
+                  : traps.map((t) => t.lesson.title).join(' · ')),
+              trailing: const Icon(Icons.chevron_right),
+              onTap: () => Navigator.of(context).push(MaterialPageRoute<void>(builder: (_) => const TrapsScreen())),
+            ),
+          );
+        }),
+        const SizedBox(height: 16),
+        Text('Réglages', style: t.titleLarge),
+        const _SettingsCard(),
         const SizedBox(height: 16),
         Text('Par module', style: t.titleLarge),
         const SizedBox(height: 8),
@@ -82,6 +101,57 @@ class ProfileScreen extends StatelessWidget {
           },
         ),
       ],
+    );
+  }
+}
+
+class _SettingsCard extends StatelessWidget {
+  const _SettingsCard();
+
+  @override
+  Widget build(BuildContext context) {
+    final settings = SettingsScope.of(context);
+    final supported = settings.reminders.supported;
+    final time = TimeOfDay(hour: settings.reminderHour, minute: settings.reminderMinute);
+
+    Future<void> setReminder(bool on, {TimeOfDay? at}) async {
+      final ok = await settings.setReminder(on, hour: at?.hour, minute: at?.minute);
+      if (!ok && on && context.mounted) {
+        ScaffoldMessenger.of(context).showSnackBar(const SnackBar(
+          content: Text('Rappel impossible : autorisez les notifications de Zéro Faute dans les réglages du téléphone.'),
+        ));
+      }
+    }
+
+    return Card(
+      child: Column(children: [
+        SwitchListTile(
+          secondary: const Icon(Icons.notifications_active_outlined),
+          title: const Text('Rappel quotidien'),
+          subtitle: Text(supported
+              ? '10 minutes par jour, régulièrement : c\'est ce qui fait progresser le plus vite.'
+              : 'Disponible dans l\'application Android et iOS.'),
+          value: settings.reminderOn,
+          onChanged: supported ? (v) => setReminder(v) : null,
+        ),
+        if (supported && settings.reminderOn)
+          ListTile(
+            leading: const Icon(Icons.schedule),
+            title: const Text('Heure du rappel'),
+            trailing: Text(time.format(context)),
+            onTap: () async {
+              final picked = await showTimePicker(context: context, initialTime: time);
+              if (picked != null) await setReminder(true, at: picked);
+            },
+          ),
+        SwitchListTile(
+          secondary: const Icon(Icons.cloud_outlined),
+          title: const Text('Analyse en ligne des textes'),
+          subtitle: const Text('LanguageTool vérifie grammaire, accords et conjugaison. Vos textes sont envoyés à ses serveurs.'),
+          value: settings.onlineCheck,
+          onChanged: settings.setOnlineCheck,
+        ),
+      ]),
     );
   }
 }

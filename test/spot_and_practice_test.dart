@@ -63,11 +63,14 @@ void main() {
   });
 
   group('examen blanc', () {
-    test('15 repérages et 3 dictées, sans doublon', () {
+    test('15 repérages, 2 textes longs et 3 dictées, sans doublon', () {
       final items = buildExam();
-      expect(items.length, examSpotCount + examDictationCount);
-      expect(items.take(examSpotCount).every((i) => i.exercise.type == ExerciseType.spot), isTrue);
-      expect(items.skip(examSpotCount).every((i) => i.exercise.type == ExerciseType.dictation), isTrue);
+      expect(items.length, examSpotCount + examLongTextCount + examDictationCount);
+      expect(items.take(examSpotCount + examLongTextCount).every((i) => i.exercise.type == ExerciseType.spot), isTrue);
+      final longKeys = {for (var i = 0; i < bankLongTexts.length; i++) 'bank#${bankLongTextStart + i}'};
+      expect(items.skip(examSpotCount).take(examLongTextCount).every((i) => longKeys.contains(i.key)), isTrue);
+      expect(items.skip(examSpotCount + examLongTextCount).every((i) => i.exercise.type == ExerciseType.dictation),
+          isTrue);
       expect(items.map((i) => i.key).toSet().length, items.length);
     });
 
@@ -84,13 +87,15 @@ void main() {
   });
 
   group('défi du jour', () {
-    test('5 exercices, stable dans la journée, différent le lendemain', () {
+    test('6 exercices, stable dans la journée, différent le lendemain', () {
       final d = DateTime(2026, 5, 10);
       final a = buildDailyChallenge(d);
-      expect(a.length, 5);
+      expect(a.length, 6);
       expect(a.first.exercise.type, ExerciseType.dictation);
+      expect(a[4].key, startsWith('bank#'));
+      expect(int.parse(a[4].key.split('#').last), greaterThanOrEqualTo(bankLongTextStart));
       expect(a.last.exercise.type, ExerciseType.copy);
-      expect(a.map((i) => i.key).toSet().length, 5);
+      expect(a.map((i) => i.key).toSet().length, 6);
       expect(buildDailyChallenge(DateTime(2026, 5, 10, 22)).map((i) => i.key), a.map((i) => i.key));
       expect(buildDailyChallenge(DateTime(2026, 5, 11)).map((i) => i.key), isNot(a.map((i) => i.key)));
     });

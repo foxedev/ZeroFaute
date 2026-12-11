@@ -53,17 +53,27 @@ Map<String, int> diagnosticScores(Map<String, bool> results) {
 }
 
 const int examSpotCount = 15;
+const int examLongTextCount = 2;
 const int examDictationCount = 3;
 
-/// Examen blanc : 15 phrases « 0 à 3 fautes » puis 3 dictées courtes.
+/// Examen blanc : 15 phrases « 0 à 3 fautes », 2 textes longs, puis 3 dictées courtes.
 List<SessionItem> buildExam({Random? rng}) {
   final r = rng ?? Random();
   final spots = List.generate(bankSpots.length, (i) => i)..shuffle(r);
+  final longs = List.generate(bankLongTexts.length, (i) => bankLongTextStart + i)..shuffle(r);
   final dicts = List.generate(bankDictations.length, (i) => bankDictationStart + i)..shuffle(r);
   return [
     for (final i in spots.take(examSpotCount)) SessionItem(_bankKey(i), bankAll[i]),
+    for (final i in longs.take(examLongTextCount)) SessionItem(_bankKey(i), bankAll[i]),
     for (final i in dicts.take(examDictationCount)) SessionItem(_bankKey(i), bankAll[i]),
   ];
+}
+
+/// Série de textes longs à corriger (format courriel, compte rendu, récit).
+List<SessionItem> buildLongTexts({int count = 4, Random? rng}) {
+  final r = rng ?? Random();
+  final longs = List.generate(bankLongTexts.length, (i) => bankLongTextStart + i)..shuffle(r);
+  return [for (final i in longs.take(count)) SessionItem(_bankKey(i), bankAll[i])];
 }
 
 /// Score indicatif sur 1000.
@@ -78,11 +88,12 @@ String examLevel(int score) {
   return 'À consolider';
 }
 
-/// Défi du jour (≈ 5 min) : 1 dictée, 3 repérages de fautes, 1 copie. Change chaque jour.
+/// Défi du jour (≈ 6 min) : 1 dictée, 3 repérages de fautes, 1 texte long, 1 copie. Change chaque jour.
 List<SessionItem> buildDailyChallenge(DateTime day) {
   final n = DateTime(day.year, day.month, day.day).difference(DateTime(2024)).inDays;
   final dict = bankDictationStart + n % bankDictations.length;
   final copy = bankCopyStart + n % bankCopies.length;
+  final long = bankLongTextStart + n % bankLongTexts.length;
   final spots = <int>{};
   var step = 0;
   while (spots.length < 3) {
@@ -92,6 +103,7 @@ List<SessionItem> buildDailyChallenge(DateTime day) {
   return [
     SessionItem(_bankKey(dict), bankAll[dict]),
     for (final i in spots) SessionItem(_bankKey(i), bankAll[i]),
+    SessionItem(_bankKey(long), bankAll[long]),
     SessionItem(_bankKey(copy), bankAll[copy]),
   ];
 }

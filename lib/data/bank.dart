@@ -2,7 +2,7 @@ import '../models/exercise.dart';
 import '../models/lesson.dart';
 import 'helpers.dart';
 
-// Banque d'entraînement : phrases « 0 à 3 fautes » (format examen), dictées et copies.
+// Banque d'entraînement : phrases « 0 à 3 fautes » (format examen), dictées, copies et textes longs.
 // Elle alimente l'examen blanc, le diagnostic et le défi du jour.
 // Les fautes s'écrivent {faute|correction} ; une phrase sans accolades est correcte.
 
@@ -70,8 +70,61 @@ final List<Exercise> bankCopies = [
   copie('Mes parents m\'ont offert un appartement très agréable.', 'm\'ont ; appartement ; très, agréable.'),
 ];
 
-/// Toute la banque, dans un ordre stable (les clés « bank#i » en dépendent : ne pas réordonner).
-final List<Exercise> bankAll = [...bankSpots, ...bankDictations, ...bankCopies];
+/// Textes longs (format courriel, compte rendu, récit) : 0 à 3 fautes cachées dans un paragraphe.
+final List<Exercise> bankLongTexts = [
+  spot('Bonjour Madame Martin, je vous {remerci|remercie} pour votre réponse rapide. Comme convenu, vous trouverez ci-joint '
+      'les documents que vous m\'avez {demandé|demandés}. Je reste {a|à} votre disposition pour tout renseignement '
+      'complémentaire. Bien cordialement.',
+      'Je remercie (verbe remercier au présent) ; « que » (= les documents) est COD placé avant : demandés ; '
+      '« à votre disposition » (préposition). « Ci-joint » placé devant le groupe nominal reste invariable.'),
+  spot('Voici le compte rendu de la réunion d\'hier. Les points {abordées|abordés} ont tous été {validé|validés} par la '
+      'direction. La prochaine réunion aura lieu le 12 mars {a|à} 10 heures.',
+      '« Les points » est masculin pluriel : abordés, validés (avec être, accord avec le sujet) ; « à 10 heures » (préposition).'),
+  spot('Hier soir, nous sommes {allé|allés} au cinéma avec des amis. Le film était long, mais les acteurs {était|étaient} '
+      'excellents. Nous {somme|sommes} rentrés vers minuit.',
+      'Avec être, accord avec « nous » : allés ; « les acteurs » → étaient ; nous sommes (avec un s).'),
+  spot('Madame, Monsieur, titulaire d\'un diplôme de comptabilité, je {souhaiterai|souhaiterais} rejoindre votre entreprise. '
+      'Mes expériences {passés|passées} m\'ont permis d\'acquérir une grande rigueur. Je vous prie d\'agréer, Madame, '
+      'Monsieur, l\'expression de mes salutations {distinguée|distinguées}.',
+      'Conditionnel de politesse : je souhaiterais (« nous souhaiterions ») ; « expériences » est féminin pluriel : passées ; '
+      '« salutations distinguées » au pluriel.'),
+  spot('Les enfants {jouait|jouaient} dans le jardin quand l\'orage a éclaté. Ils se sont {précipité|précipités} à '
+      'l\'intérieur, trempés {jusqu\'au|jusqu\'aux} os.',
+      '« Les enfants » → jouaient ; « se » est COD (précipiter quelqu\'un) : précipités ; « jusqu\'aux os » (les os, pluriel).'),
+  spot('Quelle que soit la météo, la randonnée aura lieu dimanche. Les participants devront apporter leur pique-nique et de '
+      'bonnes chaussures. Le départ est prévu à huit heures devant la mairie.',
+      'Texte correct : « quelle que » en deux mots, accordé avec « météo » ; « leur pique-nique » (chacun le sien) ; '
+      '« de bonnes chaussures » (de devant un adjectif au pluriel).'),
+  spot('Je me suis {rendue|rendu} compte trop tard que j\'avais oublié mes clés. Heureusement, ma voisine en avait un '
+      'double : elle me les a {apporté|apportées} en cinq minutes.',
+      '« Se rendre compte » : le COD « compte » est placé après, donc « rendu » reste invariable ; « les » (= mes clés) est '
+      'COD placé avant : apportées.'),
+  spot('Nous vous informons que nos bureaux {serons|seront} fermés du 24 au 26 décembre. Pendant cette période, les demandes '
+      '{reçu|reçues} par courriel seront traitées {dés|dès} notre retour.',
+      '« Nos bureaux » → seront ; « les demandes » est féminin pluriel : reçues ; « dès » (= à partir de) prend un accent grave.'),
+  spot('Ma grand-mère nous {à|a} raconté son enfance {a|à} la campagne. Chaque matin, ses frères et elle {allait|allaient} '
+      'chercher le lait à la ferme.',
+      'nous a raconté (« avait ») ; « à la campagne » (préposition) ; « ses frères et elle » (= ils) → allaient.'),
+  spot('Les résultats que nous avons obtenus cette année sont encourageants. Toutefois, il nous faudra redoubler d\'efforts '
+      'pour atteindre les objectifs fixés.',
+      'Texte correct : « que » (= les résultats) est COD placé avant : obtenus ; « redoubler d\'efforts » ; « les objectifs fixés ».'),
+  spot('Ce matin, le directeur a {réunit|réuni} toute l\'équipe. Il nous a {annoncer|annoncé} que les travaux '
+      '{commencerait|commenceraient} en septembre.',
+      'Participe passé de réunir : réuni ; après l\'auxiliaire avoir : annoncé ; « les travaux » → commenceraient '
+      '(futur dans le passé).'),
+  spot('Si vous avez des questions, n\'{hésiter|hésitez} pas {a|à} me contacter. Je vous {répondrez|répondrai} dans les '
+      'plus brefs délais.',
+      'Impératif avec « vous » : hésitez ; « hésiter à » (préposition) ; sujet « je » : répondrai.'),
+  spot('Les fleurs que tu m\'as {offert|offertes} sont magnifiques. Je les ai {mise|mises} dans un vase, {prés|près} de la '
+      'fenêtre.',
+      '« que » (= les fleurs) et « les » sont des COD placés avant : offertes, mises ; « près » (= à côté) avec un accent grave.'),
+  spot('Il faut que nous {prenons|prenions} une décision avant vendredi, car les délais {son|sont} très courts.',
+      '« Il faut que » + subjonctif : que nous prenions ; « les délais sont » (« étaient »).'),
+];
+
+/// Toute la banque, dans un ordre stable (les clés « bank#i » en dépendent : ne pas réordonner,
+/// ajouter à la fin uniquement).
+final List<Exercise> bankAll = [...bankSpots, ...bankDictations, ...bankCopies, ...bankLongTexts];
 
 final Lesson bankLesson = Lesson(
   id: 'bank',
@@ -92,3 +145,4 @@ final CourseModule bankModule = CourseModule(
 int get bankSpotCount => bankSpots.length;
 int get bankDictationStart => bankSpots.length;
 int get bankCopyStart => bankSpots.length + bankDictations.length;
+int get bankLongTextStart => bankCopyStart + bankCopies.length;

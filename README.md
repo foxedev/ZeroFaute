@@ -1,12 +1,12 @@
 # Zéro Faute ✍️
 
-Application mobile **Flutter** pour passer **de zéro à héros en français écrit** : orthographe, grammaire, conjugaison, ponctuation, typographie et rédaction. Tout fonctionne **hors ligne**, sans compte.
+Application mobile **Flutter** pour passer **de zéro à héros en français écrit** : orthographe, grammaire, conjugaison, ponctuation, typographie et rédaction. Tout fonctionne **hors ligne**, sans compte ; avec une connexion, l'assistant de relecture fait en plus une **analyse grammaticale complète** grâce à LanguageTool.
 
 > Objectif : pouvoir rédiger un courriel, un rapport ou une lettre **sans faute**, et savoir *pourquoi* c'est juste.
 
 ## Ce que contient l'application
 
-### 1. Un parcours en 11 modules (37 leçons, 96 fiches de cours, 559 exercices + banque de 49 dictées, copies et phrases d'examen)
+### 1. Un parcours en 11 modules (37 leçons, 96 fiches de cours, 559 exercices, une banque de 63 phrases, textes, dictées et copies, et des exercices générés à volonté)
 
 | # | Module | Ce qu'on y apprend |
 |---|--------|--------------------|
@@ -50,21 +50,31 @@ L'application ne vous laisse jamais sans suite :
 - Priorités calculées : erreurs à réviser, défi du jour, modules faibles révélés par le diagnostic, leçons à refaire (< 80 %), leçon suivante, examen blanc (à partir de 12 leçons, puis chaque semaine).
 - **Rattrapage** : les exercices ratés sont rejoués une fois en fin de séance.
 - **Test de diagnostic** (20 questions, 2 par module) pour aller droit aux points faibles.
-- **Examen blanc** : 15 phrases « 0 à 3 fautes » + 3 dictées, score indicatif sur 1000 et niveau (barème inspiré des certifications d'orthographe, **non officiel**).
-- **Défi du jour** (5 min) : une dictée, trois phrases à corriger, une copie ; il change chaque jour.
+- **Examen blanc** : 15 phrases et 2 textes longs « 0 à 3 fautes », puis 3 dictées, score indicatif sur 1000 et niveau (barème inspiré des certifications d'orthographe, **non officiel**).
+- **Défi du jour** (6 min) : une dictée, trois phrases et un texte à corriger, une copie ; il change chaque jour.
+- **Rappel quotidien** (Android et iOS) à l'heure choisie, dans le profil.
 
 ### 4. Mémorisation durable
 
 - **Carnet d'erreurs** avec **révision espacée (méthode de Leitner)** : une erreur revient aujourd'hui, puis à 1, 3, 7, 14 et 30 jours, jusqu'à être maîtrisée.
+- **Mes pièges** : les règles que vous ratez le plus (chaque erreur compte, chaque bonne réponse fait baisser le score), chacune avec **la question à se poser** (« Remplacez par *avait* »…). La liste sert de **grille de relecture personnelle** (copiable) et alimente une **séance ciblée** proposée dès qu'une règle est ratée deux fois.
+- **Exercices à volonté** : 7 générateurs construisent des phrases nouvelles à chaque séance (accord sujet-verbe, participe passé avec être et avec avoir, é/er/ez, accord de l'adjectif, vingt/cent/mille, homophones en contexte) : impossible d'apprendre les réponses par cœur. Une erreur sur un exercice généré revient en révision avec une **nouvelle** phrase sur la même règle.
+- **Textes à corriger** : 14 paragraphes réalistes (courriel, compte rendu, lettre de motivation, récit) avec 0 à 3 fautes cachées.
 - XP, série de jours consécutifs, étoiles par leçon, 6 niveaux de « Curieux » à « Héros de la plume ».
 
 ### 5. Outils de rédaction
 
-- **Assistant de relecture** : colle ton texte, il repère et explique les fautes fréquentes (accents oubliés, homophones évidents, `ils est`, `il a manger`, `il faut mangé`, pléonasmes, `pallier à`, `quelque soit`, espaces avant `? ! : ;`, majuscules, mots répétés, phrases trop longues…) et propose la correction en un geste.
+- **Assistant de relecture** :
+  - **en ligne**, analyse grammaticale complète par [LanguageTool](https://languagetool.org) (accords, conjugaison, homophones, ponctuation) avec plusieurs corrections proposées quand le choix dépend du sens ;
+  - **hors ligne** (ou si le service ne répond pas), règles intégrées : accents oubliés, homophones évidents, `ils est`, `il a manger`, `il faut mangé`, pléonasmes, `pallier à`, `quelque soit`, espaces avant `? ! : ;`, majuscules, mots répétés…
+  - l'analyse en ligne se désactive d'un geste (dans l'assistant ou le profil) pour un texte confidentiel : **le texte est alors envoyé aux serveurs de LanguageTool**, sinon il ne quitte pas le téléphone.
+- **Relecture guidée** : 14 passes (a/à, homophones, é/er/ez, participes, accords, sujet-verbe, terminaisons, -ant, négation, mots confondus, mots longs, ponctuation, lecture à rebours). À chaque passe, les mots à vérifier sont **surlignés** dans le texte, modifiable sur place, avec la question à se poser ; **vos pièges passent en premier**.
 - **Aide-mémoire** : toutes les règles du parcours, avec recherche insensible aux accents.
 - **Conjugueur** : verbes réguliers en -er et -ir (type *finir*) et 12 verbes irréguliers courants, à 7 temps/modes.
 
-> ⚠️ L'assistant est un détecteur de **fautes fréquentes basé sur des règles**, pas un correcteur grammatical complet. Il signale des suspects (« à vérifier ») et n'a pas vocation à remplacer une relecture ni un outil comme Antidote ou LanguageTool.
+> ⚠️ Aucun correcteur ne voit tout : LanguageTool manque certaines fautes et en signale parfois à tort (noms propres, phrases complexes). L'application marque « à vérifier » les corrections ambiguës et n'applique automatiquement (« Tout corriger ») que celles qui n'ont qu'une seule proposition, hors orthographe et style. La relecture guidée reste la méthode pour viser le zéro faute.
+>
+> L'API publique gratuite de LanguageTool limite le nombre d'analyses (environ 20 par minute) et la taille des textes ; les longs textes sont découpés automatiquement. Pour un usage intensif, il est possible d'héberger son propre serveur LanguageTool et de changer l'adresse dans `lib/services/online_checker.dart`.
 
 ## Démarrer
 
@@ -72,13 +82,11 @@ Pré-requis : [Flutter](https://docs.flutter.dev/get-started/install) (canal sta
 
 ```bash
 git clone <ce dépôt> zero-faute && cd zero-faute
-
-# Génère les dossiers android/ ios/ (non versionnés) à partir du code existant
-flutter create . --org com.zerofaute --project-name zero_faute --platforms android,ios
-
 flutter pub get
 flutter run
 ```
+
+Les dossiers `android/` et `ios/` sont versionnés : ils contiennent l'autorisation d'accès à Internet (analyse en ligne) et la configuration des notifications (rappel quotidien : `compileSdk` 37, *desugaring*, récepteurs dans `AndroidManifest.xml`). La CI compile l'APK Android à chaque envoi.
 
 Tests et analyse :
 
@@ -87,7 +95,7 @@ flutter analyze
 flutter test
 ```
 
-Les tests couvrent la cohérence de **chaque exercice** (index, trous, paires, fautes à repérer…), la révision espacée, la série de jours, le diagnostic, l'examen blanc, le défi du jour, les recommandations, le rattrapage, le correcteur, le conjugueur et les écrans principaux.
+Les tests couvrent la cohérence de **chaque exercice** (index, trous, paires, fautes à repérer…) et de centaines d'exercices générés, la révision espacée, « Mes pièges », la relecture guidée, le correcteur en ligne (réponse réelle de LanguageTool enregistrée dans `test/fixtures/`, erreurs réseau, découpage des longs textes), les réglages et le rappel, le diagnostic, l'examen blanc, le défi du jour, les recommandations, le rattrapage, le correcteur hors ligne, le conjugueur et les écrans principaux.
 
 ### Dictée (synthèse vocale)
 
@@ -97,17 +105,25 @@ La dictée utilise [`flutter_tts`](https://pub.dev/packages/flutter_tts) et la v
 
 ```
 lib/
-  main.dart                 point d'entrée, thème, accès à la progression
+  main.dart                 point d'entrée, thème, accès à la progression et aux réglages
   models/                   Exercise (10 types), Lesson, RuleCard, CourseModule
   data/                     le contenu pédagogique, un fichier par module
     helpers.dart            raccourcis : qcm(), gap(), typed(), err(), order(), vf(), assoc(), dictee()
     curriculum.dart         ordre du parcours, index des exercices
-    bank.dart               banque : phrases « 0 à 3 fautes », dictées, copies
+    bank.dart               banque : phrases et textes « 0 à 3 fautes », dictées, copies
+    reflexes.dart           la question à se poser, pour chaque leçon (« Mes pièges »)
   services/
     progress.dart           XP, série, Leitner, persistance (shared_preferences)
     coach.dart              recommandations et plan du jour
     practice.dart           diagnostic, examen blanc, défi du jour
-    text_checker.dart       assistant de relecture (règles)
+    text_checker.dart       assistant de relecture (règles intégrées)
+    online_checker.dart     analyse en ligne (LanguageTool), fusion avec les règles
+    proofreading.dart       passes de la relecture guidée
+    traps.dart              « Mes pièges » et séance ciblée
+    generators.dart         exercices générés
+    items.dart              retrouver un exercice à partir de sa clé
+    settings.dart           réglages (analyse en ligne, rappel)
+    reminders.dart          rappel quotidien (notifications locales)
     conjugator.dart         conjugueur hors ligne
     speech.dart             lecture à voix haute
   screens/ widgets/         interface
@@ -137,15 +153,16 @@ typed('Nous (manger) ___ ensemble.', ['mangeons'], 'Verbe en -ger : on garde le 
 - **Dictées courtes et fréquentes, copie** : recommandations des programmes officiels 2025.
 - **Répétition espacée (Leitner)** : simple et robuste. FSRS annonce 20 à 30 % de révisions en moins, mais sans comparaison fiable avec Leitner : à reconsidérer plus tard.
 - **Orthographe traditionnelle** (les rectifications de 1990 sont admises, mais la graphie traditionnelle reste la plus courante).
-- **Pas de moteur grammatical embarqué** : Grammalecte est sous GPL v3 et LanguageTool est un outil Java ; l'assistant reste donc basé sur des règles maison.
+- **Analyse grammaticale en ligne plutôt qu'embarquée** : Grammalecte est sous GPL v3 et LanguageTool est un outil Java, difficiles à embarquer dans une application mobile ; l'application interroge donc l'API de LanguageTool quand une connexion est disponible et garde ses règles maison hors ligne.
+- **Transfert vers ses propres textes** : savoir une règle dans un exercice ne suffit pas ; « Mes pièges » et la relecture guidée relient l'entraînement à la relecture de vrais textes.
 
 ## Feuille de route
 
-- [ ] Rappel quotidien (notifications locales : `flutter_local_notifications` + fuseau horaire ; non disponible sur le web)
 - [ ] Plus de verbes irréguliers et verbes en -re dans le conjugueur
 - [ ] Modules : sigles et abréviations professionnelles, noms propres
 - [ ] Export / import de la progression
 - [ ] Accessibilité : taille de texte réglable, police adaptée à la dyslexie
+- [ ] Accepter les graphies rectifiées de 1990 dans les réponses à saisir
 - [ ] Relecture du contenu par un enseignant de français
 
 ## Licence

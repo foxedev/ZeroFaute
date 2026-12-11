@@ -1,8 +1,9 @@
 import '../data/curriculum.dart';
 import '../models/lesson.dart';
 import 'progress.dart';
+import 'traps.dart';
 
-enum RecKind { diagnostic, review, challenge, priorityLesson, weakLesson, nextLesson, exam }
+enum RecKind { diagnostic, review, traps, challenge, priorityLesson, weakLesson, nextLesson, exam }
 
 class Recommendation {
   const Recommendation({
@@ -18,6 +19,9 @@ class Recommendation {
   final int minutes;
   final Lesson? lesson;
 }
+
+/// Score de piège à partir duquel une séance ciblée est proposée.
+const double trapAlertScore = 2;
 
 /// Seuil sous lequel une leçon est à refaire.
 const int masteryPercent = 80;
@@ -48,12 +52,23 @@ List<Recommendation> recommend(ProgressStore s, {DateTime? now}) {
     ));
   }
 
+  // Pièges : une règle ratée au moins deux fois récemment.
+  final traps = myTraps(s, max: 3);
+  if (s.lastTrapsDay != today && traps.isNotEmpty && traps.first.score >= trapAlertScore) {
+    recs.add(Recommendation(
+      kind: RecKind.traps,
+      title: 'Travailler mes pièges',
+      subtitle: 'Vos points faibles : ${traps.map((t) => t.lesson.title).join(' · ')}.',
+      minutes: 6,
+    ));
+  }
+
   if (s.lastChallengeDay != today) {
     recs.add(const Recommendation(
       kind: RecKind.challenge,
       title: 'Défi du jour',
-      subtitle: 'Une dictée, trois phrases à corriger et une copie : 5 minutes.',
-      minutes: 5,
+      subtitle: 'Une dictée, trois phrases et un texte à corriger, une copie : 6 minutes.',
+      minutes: 6,
     ));
   }
 

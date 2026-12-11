@@ -2,6 +2,7 @@ import 'package:flutter/material.dart';
 
 import '../data/curriculum.dart';
 import '../main.dart';
+import '../services/items.dart';
 import 'launcher.dart';
 
 /// Carnet d'erreurs : révision espacée (méthode de Leitner).
@@ -48,10 +49,11 @@ class ReviewScreen extends StatelessWidget {
           )
         else
           for (final e in store.mistakes.entries)
-            if (exerciseIndex[e.key] != null)
+            if (labelForKey(e.key) != null)
               ListTile(
-                title: Text(exerciseIndex[e.key]!.lesson.title),
-                subtitle: Text('Boîte ${e.value.box + 1}/6 · ${exerciseIndex[e.key]!.exercise.type.label}'),
+                title: Text(labelForKey(e.key)!),
+                subtitle: Text('Boîte ${e.value.box + 1}/6'
+                    '${exerciseIndex[e.key] == null ? '' : ' · ${exerciseIndex[e.key]!.exercise.type.label}'}'),
                 trailing: Text(e.value.due.isAfter(DateTime.now()) ? 'plus tard' : 'à réviser'),
               ),
       ],

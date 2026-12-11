@@ -81,6 +81,13 @@ class ProgressStore extends ChangeNotifier {
   /// Jour du dernier défi quotidien terminé.
   String? lastChallengeDay;
 
+  /// Jour de la dernière séance « Mes pièges ».
+  String? lastTrapsDay;
+
+  /// « Mes pièges » : leçon → score d'erreurs récentes.
+  /// +1 à chaque erreur, puis le score fond à chaque bonne réponse sur la leçon.
+  final Map<String, double> trapScores = {};
+
   /// Meilleur score (en %) par leçon.
   final Map<String, int> lessonBest = {};
 
@@ -103,6 +110,10 @@ class ProgressStore extends ChangeNotifier {
       examBest = j['examBest'] as int?;
       lastExamDay = j['lastExamDay'] as String?;
       lastChallengeDay = j['lastChallengeDay'] as String?;
+      lastTrapsDay = j['lastTrapsDay'] as String?;
+      trapScores
+        ..clear()
+        ..addAll((j['traps'] as Map<String, dynamic>? ?? {}).map((k, v) => MapEntry(k, (v as num).toDouble())));
       lessonBest
         ..clear()
         ..addAll((j['best'] as Map<String, dynamic>? ?? {}).map((k, v) => MapEntry(k, v as int)));
@@ -131,6 +142,8 @@ class ProgressStore extends ChangeNotifier {
         'examBest': examBest,
         'lastExamDay': lastExamDay,
         'lastChallengeDay': lastChallengeDay,
+        'lastTrapsDay': lastTrapsDay,
+        'traps': trapScores,
         'best': lessonBest,
         'mistakes': mistakes.map((k, v) => MapEntry(k, v.toJson())),
       }),
@@ -142,11 +155,14 @@ class ProgressStore extends ChangeNotifier {
   /// Enregistre le résultat d'un exercice dans le carnet d'erreurs (Leitner).
   ///
   /// [countStats] = false pour un rattrapage dans la même séance (pas compté deux fois).
-  void recordAnswer(String key, bool isCorrect, {DateTime? now, bool countStats = true}) {
+  /// [topic] = leçon concernée (par défaut, déduite de la clé « idLeçon#index »).
+  void recordAnswer(String key, bool isCorrect, {DateTime? now, bool countStats = true, String? topic}) {
     final t = now ?? DateTime.now();
     if (countStats) {
       answered++;
       if (isCorrect) correct++;
+      final lesson = topic ?? defaultTopic(key);
+      if (lesson != null) _updateTrap(lesson, isCorrect);
     }
     final entry = mistakes[key];
     if (!isCorrect) {
@@ -160,6 +176,39 @@ class ProgressStore extends ChangeNotifier {
         mistakes[key] = LeitnerEntry(box: box, due: t.add(Duration(days: leitnerIntervals[box])));
       }
     }
+  }
+
+  /// Leçon déduite d'une clé « idLeçon#index » (null pour la banque et les exercices générés).
+  static String? defaultTopic(String key) {
+    if (key.startsWith('gen:')) return null;
+    final i = key.indexOf('#');
+    if (i <= 0) return null;
+    final id = key.substring(0, i);
+    return id == 'bank' ? null : id;
+  }
+
+  static const double trapDecay = 0.85;
+  static const double trapForget = 0.3;
+
+  void _updateTrap(String lesson, bool ok) {
+    if (!ok) {
+      trapScores[lesson] = (trapScores[lesson] ?? 0) + 1;
+      return;
+    }
+    final v = trapScores[lesson];
+    if (v == null) return;
+    final next = v * trapDecay;
+    if (next < trapForget) {
+      trapScores.remove(lesson);
+    } else {
+      trapScores[lesson] = next;
+    }
+  }
+
+  Future<void> completeTraps({DateTime? now}) async {
+    lastTrapsDay = dayKey(now ?? DateTime.now());
+    notifyListeners();
+    await _save();
   }
 
   /// Clés des exercices à réviser maintenant.
@@ -222,6 +271,8 @@ class ProgressStore extends ChangeNotifier {
     examBest = null;
     lastExamDay = null;
     lastChallengeDay = null;
+    lastTrapsDay = null;
+    trapScores.clear();
     lessonBest.clear();
     mistakes.clear();
     notifyListeners();

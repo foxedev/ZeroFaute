@@ -9,7 +9,4 @@ build/
 .idea/
 .vscode/
 .DS_Store
-# Les dossiers android/ et ios/ sont générés par `flutter create .`
-# (retirez ces lignes si vous souhaitez les versionner)
 coverage/
-pubspec.lock

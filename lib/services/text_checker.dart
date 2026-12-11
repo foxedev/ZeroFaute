@@ -24,6 +24,8 @@ class TextIssue {
     required this.message,
     required this.kind,
     this.certain = true,
+    this.alternatives = const [],
+    this.source,
   });
 
   final int start;
@@ -37,6 +39,26 @@ class TextIssue {
 
   /// false = simple suspicion à vérifier.
   final bool certain;
+
+  /// Autres corrections possibles (proposées par le correcteur en ligne).
+  final List<String> alternatives;
+
+  /// Origine du signalement : null = règles intégrées, sinon nom du service.
+  final String? source;
+
+  bool get online => source != null;
+
+  TextIssue copyWith({int? start, int? end, String? suggestion}) => TextIssue(
+        start: start ?? this.start,
+        end: end ?? this.end,
+        original: original,
+        suggestion: suggestion ?? this.suggestion,
+        message: message,
+        kind: kind,
+        certain: certain,
+        alternatives: alternatives,
+        source: source,
+      );
 
   @override
   String toString() => '$original → $suggestion ($message)';

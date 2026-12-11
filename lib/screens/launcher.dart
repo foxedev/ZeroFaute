@@ -1,9 +1,11 @@
 import 'package:flutter/material.dart';
 
-import '../data/curriculum.dart';
 import '../main.dart';
 import '../services/coach.dart';
+import '../services/generators.dart';
+import '../services/items.dart';
 import '../services/practice.dart';
+import '../services/traps.dart';
 import 'lesson_screen.dart';
 import 'session_screen.dart';
 
@@ -38,11 +40,34 @@ void startReview(BuildContext context, {bool replace = false}) {
   final store = ProgressScope.of(context);
   final items = [
     for (final k in store.dueKeys().take(15))
-      if (exerciseIndex[k] != null) SessionItem(k, exerciseIndex[k]!.exercise),
+      if (itemForKey(k) case final item?) item,
   ];
   if (items.isEmpty) return;
   _go(context, SessionScreen(title: 'Révision', items: items, mode: SessionMode.review), replace);
 }
+
+void startTraps(BuildContext context, {bool replace = false}) {
+  final items = buildTrapsSession(ProgressScope.of(context));
+  if (items.isEmpty) return;
+  _go(context, SessionScreen(title: 'Mes pièges', items: items, mode: SessionMode.traps), replace);
+}
+
+/// Exercices générés : un seul générateur, ou tous mélangés si [only] est null.
+void startGenerated(BuildContext context, {Generator? only, bool replace = false}) => _go(
+      context,
+      SessionScreen(
+        title: only?.title ?? 'Exercices à volonté',
+        items: buildGenerated(only: only),
+        mode: SessionMode.practice,
+      ),
+      replace,
+    );
+
+void startLongTexts(BuildContext context, {bool replace = false}) => _go(
+      context,
+      SessionScreen(title: 'Textes à corriger', items: buildLongTexts(), mode: SessionMode.practice),
+      replace,
+    );
 
 /// Ouvre l'écran correspondant à une recommandation.
 void openRecommendation(BuildContext context, Recommendation r, {bool replace = false}) {
@@ -51,6 +76,8 @@ void openRecommendation(BuildContext context, Recommendation r, {bool replace = 
       startDiagnostic(context, replace: replace);
     case RecKind.review:
       startReview(context, replace: replace);
+    case RecKind.traps:
+      startTraps(context, replace: replace);
     case RecKind.challenge:
       startChallenge(context, replace: replace);
     case RecKind.exam:

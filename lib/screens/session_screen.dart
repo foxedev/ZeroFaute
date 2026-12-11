@@ -4,13 +4,14 @@ import '../data/curriculum.dart';
 import '../main.dart';
 import '../models/session_item.dart';
 import '../services/coach.dart';
+import '../services/items.dart';
 import '../services/practice.dart';
 import '../widgets/exercise_view.dart';
 import 'launcher.dart';
 
 export '../models/session_item.dart';
 
-enum SessionMode { lesson, review, diagnostic, exam, challenge }
+enum SessionMode { lesson, review, diagnostic, exam, challenge, traps, practice }
 
 /// Déroule une série d'exercices puis affiche le bilan et les prochaines étapes.
 /// Les exercices ratés sont rejoués une fois en fin de séance (« rattrapage »),
@@ -55,8 +56,11 @@ class _SessionScreenState extends State<SessionScreen> {
         await store.completeExam(examScore(good, total));
       case SessionMode.challenge:
         await store.completeChallenge();
+      case SessionMode.traps:
+        await store.completeTraps();
       case SessionMode.lesson:
       case SessionMode.review:
+      case SessionMode.practice:
         break;
     }
     if (mounted) {
@@ -72,7 +76,7 @@ class _SessionScreenState extends State<SessionScreen> {
     final item = _queue[_index];
     if (!_inRetry) {
       _firstTry[item.key] = correct;
-      store.recordAnswer(item.key, correct);
+      store.recordAnswer(item.key, correct, topic: item.topic ?? topicForKey(item.key));
       if (!correct && _allowRetry) _retry.add(item);
     } else if (correct) {
       store.recordAnswer(item.key, true, countStats: false);

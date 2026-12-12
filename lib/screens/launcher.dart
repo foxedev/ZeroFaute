@@ -2,10 +2,13 @@ import 'package:flutter/material.dart';
 
 import '../main.dart';
 import '../services/coach.dart';
+import '../services/dictation.dart';
 import '../services/generators.dart';
 import '../services/items.dart';
 import '../services/practice.dart';
 import '../services/traps.dart';
+import 'dictation_hub_screen.dart';
+import 'dictation_screen.dart';
 import 'lesson_screen.dart';
 import 'session_screen.dart';
 
@@ -69,11 +72,12 @@ void startLongTexts(BuildContext context, {bool replace = false}) => _go(
       replace,
     );
 
-void startLongDictations(BuildContext context, {bool replace = false}) => _go(
-      context,
-      SessionScreen(title: 'Dictées longues', items: buildLongDictations(), mode: SessionMode.practice),
-      replace,
-    );
+/// Accueil des dictées orales (niveau, réglages, historique).
+void openDictations(BuildContext context, {bool replace = false}) => _go(context, const DictationHubScreen(), replace);
+
+/// Dictée orale choisie selon le niveau de l'utilisateur.
+void startAdaptedDictation(BuildContext context, {bool replace = false}) =>
+    _go(context, DictationScreen(dictation: nextDictation(ProgressScope.of(context))), replace);
 
 /// Ouvre l'écran correspondant à une recommandation.
 void openRecommendation(BuildContext context, Recommendation r, {bool replace = false}) {
@@ -88,6 +92,8 @@ void openRecommendation(BuildContext context, Recommendation r, {bool replace = 
       startChallenge(context, replace: replace);
     case RecKind.exam:
       startExam(context, replace: replace);
+    case RecKind.dictation:
+      startAdaptedDictation(context, replace: replace);
     case RecKind.priorityLesson:
     case RecKind.weakLesson:
     case RecKind.nextLesson:

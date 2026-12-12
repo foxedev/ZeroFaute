@@ -77,4 +77,19 @@ void main() {
     expect(reloaded.textScale, 1.3);
     expect(reloaded.easyReading, isTrue);
   });
+
+  test('réglages de la dictée orale enregistrés', () async {
+    final prefs = await SharedPreferences.getInstance();
+    final s = AppSettings(prefs: prefs);
+    expect(s.dictationPace, DictationPace.normal);
+    expect(s.dictationPunctuation, isTrue);
+    expect(s.dictationRepeat, isTrue);
+    await s.setDictation(pace: DictationPace.slow, punctuation: false);
+    await s.setDictation(repeat: false);
+    final reloaded = AppSettings(prefs: prefs);
+    await reloaded.load();
+    expect(reloaded.dictationPace, DictationPace.slow);
+    expect(reloaded.dictationPunctuation, isFalse);
+    expect(reloaded.dictationRepeat, isFalse);
+  });
 }

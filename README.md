@@ -47,24 +47,35 @@ L'application ne vous laisse jamais sans suite :
 
 - **Plan du jour** sur l'écran d'accueil : les 3 étapes les plus utiles (≈ 20 minutes).
 - **Bilan de fin de séance** avec les « prochaines étapes » recommandées.
-- Priorités calculées : erreurs à réviser, défi du jour, modules faibles révélés par le diagnostic, leçons à refaire (< 80 %), leçon suivante, examen blanc (à partir de 12 leçons, puis chaque semaine).
+- Priorités calculées : erreurs à réviser, défi du jour, dictée orale (tous les deux jours), modules faibles révélés par le diagnostic, leçons à refaire (< 80 %), leçon suivante, examen blanc (à partir de 12 leçons, puis chaque semaine).
 - **Rattrapage** : les exercices ratés sont rejoués une fois en fin de séance.
 - **Test de diagnostic** (20 questions, 2 par module) pour aller droit aux points faibles.
 - **Examen blanc** : 15 phrases et 2 textes longs « 0 à 3 fautes », puis 3 dictées, score indicatif sur 1000 et niveau (barème inspiré des certifications d'orthographe, **non officiel**).
 - **Défi du jour** (6 min) : une dictée, trois phrases et un texte à corriger, une copie ; il change chaque jour.
 - **Rappel quotidien** (Android et iOS) à l'heure choisie, dans le profil.
 
-### 4. Mémorisation durable
+### 4. Dictées orales adaptées à votre niveau
+
+Le cœur de l'entraînement pour viser le zéro faute : **l'application dicte, vous écrivez directement dans l'écran, puis tout est corrigé et expliqué** (Outils → Dictées orales, ou Exercices à volonté).
+
+- **Comme en classe** : première lecture du texte entier, puis dictée **groupe par groupe** (4 à 7 mots, jamais coupés après « le », « que » ou un auxiliaire), chaque groupe lu lentement deux fois **avec la ponctuation** (« virgule », « point », « deux-points »…), et relecture finale. La pause pour écrire **s'allonge tant que vous tapez**. Pause, répétition, groupe précédent ou suivant à tout moment. Le correcteur du clavier est désactivé.
+- **26 textes sur 4 niveaux** : Fondations (présent, homophones de base), Intermédiaire (imparfait, futur, participe avec être), Avancé (participe avec avoir et pronominaux, subjonctif, *quel que*, *quoique*), Expert (passé simple, participe suivi d'un infinitif, couleurs composées, nombres, *demi*, *se succéder*, *quoi qu'en disent*…). De 29 à 70 mots. Chaque accord est audible ou déductible du sens.
+- **Correction détaillée** : texte corrigé avec les fautes en rouge, puis chaque faute **classée** (accord, homophone, accent, terminaison verbale, majuscule, ponctuation, trait d'union, orthographe d'usage, mot oublié ou en trop) et **expliquée** : 279 mots pièges sont annotés avec leur règle, les autres fautes sont analysées automatiquement (ex. : *invité* → *invités* après « avoir » : COD placé avant ?). Un bouton ouvre la leçon correspondante. Les graphies rectifiées de 1990 sont acceptées.
+- **Niveau adaptatif** : niveau de départ conseillé d'après l'examen blanc ou le diagnostic ; **deux dictées réussies d'affilée** (au plus 1 faute, 2 au niveau Expert) font monter d'un niveau ; deux dictées très difficiles (6 fautes ou plus) font redescendre ; réussir un texte plus difficile fait passer directement à son niveau.
+- **Dictée ciblée sur mes pièges** : choisit le texte qui travaille le plus les règles que vous ratez.
+- **Tout est réutilisé** : chaque faute alimente « Mes pièges » ; les mots ratés entrent dans le carnet d'erreurs et reviennent en révision sous forme de **mini-dictée** du groupe de mots concerné ; le plan du jour propose une dictée tous les deux jours.
+- Réglages : temps pour écrire (lent, normal, rapide), ponctuation dictée ou non (si elle ne l'est pas, elle ne compte pas), groupes lus une ou deux fois.
+
+### 5. Mémorisation durable
 
 - **Carnet d'erreurs** avec **révision espacée (méthode de Leitner)** : une erreur revient aujourd'hui, puis à 1, 3, 7, 14 et 30 jours, jusqu'à être maîtrisée.
 - **Mes pièges** : les règles que vous ratez le plus (chaque erreur compte, chaque bonne réponse fait baisser le score), chacune avec **la question à se poser** (« Remplacez par *avait* »…). La liste sert de **grille de relecture personnelle** (copiable) et alimente une **séance ciblée** proposée dès qu'une règle est ratée deux fois.
 - **Exercices à volonté** : 7 générateurs construisent des phrases nouvelles à chaque séance (accord sujet-verbe, participe passé avec être et avec avoir, é/er/ez, accord de l'adjectif, vingt/cent/mille, homophones en contexte) : impossible d'apprendre les réponses par cœur. Une erreur sur un exercice généré revient en révision avec une **nouvelle** phrase sur la même règle.
 - **Textes à corriger** : 14 paragraphes réalistes (courriel, compte rendu, lettre de motivation, récit) avec 0 à 3 fautes cachées.
-- **Dictées longues** : 10 textes de trois phrases, à écouter en entier ou phrase par phrase (accords audibles ou déductibles du sens : aucun piège invérifiable à l'oreille).
 - XP, série de jours consécutifs, étoiles par leçon, 6 niveaux de « Curieux » à « Héros de la plume ».
 - **Sauvegarde** : un code à copier (profil) restaure toute la progression sur un autre téléphone ou après une réinstallation, sans compte ni serveur.
 
-### 5. Outils de rédaction
+### 6. Outils de rédaction
 
 - **Assistant de relecture** :
   - **en ligne**, analyse grammaticale complète par [LanguageTool](https://languagetool.org) (accords, conjugaison, homophones, ponctuation) avec plusieurs corrections proposées quand le choix dépend du sens ;
@@ -74,7 +85,7 @@ L'application ne vous laisse jamais sans suite :
 - **Aide-mémoire** : toutes les règles du parcours, avec recherche insensible aux accents.
 - **Conjugueur** (7 temps et modes) : verbes en -er, y compris ceux qui changent de radical (*j'appelle, j'achète, je lève, je cède, je nettoie*) ; verbes en -ir du type *finir* ; 55 verbes irréguliers et leurs familles (*prendre → comprendre, venir → devenir, écrire → décrire, ouvrir → découvrir*…) ; modèles *vendre, craindre, conduire, connaître* ; verbes pronominaux (*se lever, s'asseoir*). Chaque verbe à particularité est accompagné d'une remarque (accord avec être, graphie admise depuis 1990…). Un verbe trop particulier est refusé plutôt que mal conjugué.
 
-### 6. Confort et accessibilité
+### 7. Confort et accessibilité
 
 - **Taille du texte** (100 à 150 %, en plus du réglage du téléphone) et **lecture facilitée** (lettres, mots et lignes plus espacés, utile en cas de dyslexie ou de fatigue visuelle), dans le profil.
 - **Graphies rectifiées de 1990 acceptées** dans les réponses écrites (saisie, dictée, copie) : *connaitre, évènement, il cèdera, vingt-et-un, weekend*… L'application rappelle alors l'orthographe traditionnelle, qu'elle enseigne. Le circonflexe reste exigé quand il distingue deux mots (*dû, sûr, mûr, jeûne*) ou marque une terminaison (*qu'il fût*).
@@ -93,7 +104,7 @@ flutter pub get
 flutter run
 ```
 
-Les dossiers `android/` et `ios/` sont versionnés : ils contiennent l'autorisation d'accès à Internet (analyse en ligne) et la configuration des notifications (rappel quotidien : `compileSdk` 37, *desugaring*, récepteurs dans `AndroidManifest.xml`). La CI compile l'APK Android à chaque envoi.
+Les dossiers `android/` et `ios/` sont versionnés : ils contiennent l'autorisation d'accès à Internet (analyse en ligne) et la configuration des notifications (rappel quotidien : `compileSdk` 37, *desugaring*, récepteurs dans `AndroidManifest.xml`). La CI compile l'APK Android à chaque envoi et le met à disposition pendant 30 jours : onglet **Actions** du dépôt → dernière exécution → **Artifacts** → `zero-faute-apk` (APK de test à installer sur un téléphone Android, après avoir autorisé les sources inconnues).
 
 Tests et analyse :
 
@@ -102,22 +113,23 @@ flutter analyze
 flutter test
 ```
 
-Les tests couvrent la cohérence de **chaque exercice** (index, trous, paires, fautes à repérer…) et de centaines d'exercices générés, la révision espacée, « Mes pièges », la relecture guidée, le correcteur en ligne (réponse réelle de LanguageTool enregistrée dans `test/fixtures/`, erreurs réseau, découpage des longs textes), les réglages et le rappel, le diagnostic, l'examen blanc, le défi du jour, les recommandations, le rattrapage, le correcteur hors ligne, les graphies rectifiées, le conjugueur (180 vérifications de formes de référence), la sauvegarde par code, les réglages d'affichage et les écrans principaux.
+Les tests couvrent la cohérence de **chaque exercice** (index, trous, paires, fautes à repérer…) et de centaines d'exercices générés, la révision espacée, « Mes pièges », la relecture guidée, le correcteur en ligne (réponse réelle de LanguageTool enregistrée dans `test/fixtures/`, erreurs réseau, découpage des longs textes), les réglages et le rappel, le diagnostic, l'examen blanc, le défi du jour, les recommandations, le rattrapage, le correcteur hors ligne, les graphies rectifiées, le conjugueur (180 vérifications de formes de référence), la dictée orale (contenu de chaque texte, découpage, correction et classement des fautes, niveau adaptatif, lecteur avec une voix simulée, écrans), la sauvegarde par code, les réglages d'affichage et les écrans principaux.
 
 ### Dictée (synthèse vocale)
 
-La dictée utilise [`flutter_tts`](https://pub.dev/packages/flutter_tts) et la voix française installée sur l'appareil. Sur Android, vérifiez que la voix « Français » est installée (Paramètres → Langue → Synthèse vocale). Si la synthèse est indisponible, un bouton « Afficher le texte » permet de continuer.
+La dictée utilise [`flutter_tts`](https://pub.dev/packages/flutter_tts) et la voix française installée sur l'appareil. Sur Android, vérifiez que la voix « Français » est installée (Paramètres → Langue → Synthèse vocale). Si la synthèse est indisponible, un bouton « Afficher le texte » permet de continuer dans les exercices ; la dictée orale se met en pause et indique quoi vérifier. Le lecteur attend la fin de chaque lecture avant de laisser le temps d'écrire (avec une estimation de la durée si la plateforme ne la signale pas).
 
 ## Structure du code
 
 ```
 lib/
   main.dart                 point d'entrée, thème, accès à la progression et aux réglages
-  models/                   Exercise (10 types), Lesson, RuleCard, CourseModule
+  models/                   Exercise (10 types), Lesson, RuleCard, CourseModule, Dictation
   data/                     le contenu pédagogique, un fichier par module
     helpers.dart            raccourcis : qcm(), gap(), typed(), err(), order(), vf(), assoc(), dictee()
     curriculum.dart         ordre du parcours, index des exercices
     bank.dart               banque : phrases et textes « 0 à 3 fautes », dictées, copies
+    dictations.dart         les 26 dictées orales et leurs mots pièges annotés
     reflexes.dart           la question à se poser, pour chaque leçon (« Mes pièges »)
   services/
     progress.dart           XP, série, Leitner, persistance (shared_preferences), code de sauvegarde
@@ -134,6 +146,9 @@ lib/
     reminders.dart          rappel quotidien (notifications locales)
     conjugator.dart         conjugueur hors ligne
     speech.dart             lecture à voix haute
+    dictation.dart          dictée orale : découpage, correction, classement des fautes, niveau
+    dictation_player.dart   déroulé de la dictée (lectures, pauses, pause/reprise)
+    alignment.dart          alignement mot à mot d'une saisie et du texte attendu
   screens/ widgets/         interface
 test/
 ```
@@ -153,12 +168,14 @@ typed('Nous (manger) ___ ensemble.', ['mangeons'], 'Verbe en -ger : on garde le 
 - `gap` / `qcm` : `(énoncé, choix, indexBonneRéponse, explication)`. L'ordre des choix est mélangé à l'affichage.
 - Ajoutez une nouvelle leçon dans le module voulu, puis lancez `flutter test` : le test de cohérence vérifie chaque exercice.
 - Ne changez pas l'`id` d'une leçon existante, ni l'ordre des exercices (surtout dans `bank.dart`) : ils servent de clé au carnet d'erreurs.
+- **Dictées orales** : ajoutez une `Dictation` dans `lib/data/dictations.dart` (identifiant unique, niveau 1 à 4, texte, et `notes` : mot du texte → leçon et explication). Écrivez les nombres en lettres et n'utilisez que des accords qu'on entend ou qu'on déduit de la phrase. Le test vérifie que chaque mot annoté existe et que chaque leçon citée existe. Ne changez pas l'identifiant d'une dictée existante, ni la position des mots d'un texte déjà publié (ils servent de clé aux révisions).
 
 ## Choix de conception issus de la recherche
 
 - **Fautes les plus fréquentes d'abord** : a/à, des/dès, accord en nombre, participe passé et accents ont des leçons d'entraînement dédiées.
 - **Cours avant exercices, correction expliquée, rattrapage** : se tromper sans avoir vu la règle apprend peu.
 - **Dictées courtes et fréquentes, copie** : recommandations des programmes officiels 2025.
+- **Dictée lue par groupes de mots, avec la ponctuation, puis relue** : c'est le déroulé des épreuves et de la classe ; la correction explique chaque faute plutôt que de seulement la compter, et le niveau ne monte qu'après deux réussites d'affilée pour éviter les progrès de hasard.
 - **Répétition espacée (Leitner)** : simple et robuste. FSRS annonce 20 à 30 % de révisions en moins, mais sans comparaison fiable avec Leitner : à reconsidérer plus tard.
 - **Orthographe traditionnelle enseignée, rectifications de 1990 acceptées** : la graphie traditionnelle reste la plus courante, mais les deux sont correctes ; refuser *connaitre* serait compter une faute qui n'en est pas une. Une variante n'est acceptée que si elle est certaine.
 - **Analyse grammaticale en ligne plutôt qu'embarquée** : Grammalecte est sous GPL v3 et LanguageTool est un outil Java, difficiles à embarquer dans une application mobile ; l'application interroge donc l'API de LanguageTool quand une connexion est disponible et garde ses règles maison hors ligne.
@@ -172,6 +189,10 @@ typed('Nous (manger) ___ ensemble.', ['mangeons'], 'Verbe en -ger : on garde le 
 - [x] Accessibilité : taille de texte réglable, lecture facilitée (espacements)
 - [x] Accepter les graphies rectifiées de 1990 dans les réponses à saisir
 - [x] Dictées longues, phrase par phrase
+- [x] Dictée orale : écouter, écrire dans l'application, correction expliquée, niveau adaptatif, dictée ciblée sur les pièges
+- [x] APK Android téléchargeable depuis la CI
+- [ ] Version web (GitHub Pages) pour s'entraîner sur ordinateur
+- [ ] Davantage de dictées Expert (textes administratifs et littéraires)
 - [ ] Police spécifique dyslexie (à évaluer : les études ne montrent pas d'effet net, d'où le choix des espacements)
 - [ ] Synchronisation automatique entre appareils (nécessiterait un compte et un serveur)
 - [ ] Relecture du contenu par un enseignant de français

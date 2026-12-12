@@ -1,7 +1,17 @@
+import 'package:flutter/foundation.dart';
 import 'package:flutter_tts/flutter_tts.dart';
 
-/// Lecture à voix haute pour les dictées (voix française du système).
-class Speaker {
+/// Synthèse vocale (interface, pour pouvoir la remplacer dans les tests).
+abstract class SpeechEngine {
+  /// Lit [text] et se termine quand la lecture est finie.
+  /// Retourne false si la synthèse vocale n'est pas disponible.
+  Future<bool> speak(String text, {bool slow = false});
+
+  Future<void> stop();
+}
+
+/// Lecture à voix haute avec la voix française du système.
+class Speaker implements SpeechEngine {
   Speaker._();
   static final Speaker instance = Speaker._();
 
@@ -17,17 +27,26 @@ class Speaker {
       _ready = true;
     } catch (_) {
       _ready = false;
+      return;
+    }
+    try {
+      // Attendre la fin de chaque phrase : indispensable pour enchaîner la dictée.
+      await _tts!.awaitSpeakCompletion(true);
+    } catch (_) {
+      // Non pris en charge : le lecteur de dictée estime alors la durée.
     }
   }
 
-  /// Lit [text] ; [slow] ralentit le débit pour mieux entendre.
-  /// Retourne false si la synthèse vocale n'est pas disponible.
+  /// Débit : l'échelle n'est pas la même sur le Web (1 = normal) et sur mobile (0,5 = normal).
+  static double rate({required bool slow}) => kIsWeb ? (slow ? 0.65 : 0.95) : (slow ? 0.3 : 0.45);
+
+  @override
   Future<bool> speak(String text, {bool slow = false}) async {
     await _init();
     if (!_ready) return false;
     try {
       await _tts!.stop();
-      await _tts!.setSpeechRate(slow ? 0.25 : 0.45);
+      await _tts!.setSpeechRate(rate(slow: slow));
       await _tts!.speak(text);
       return true;
     } catch (_) {
@@ -35,6 +54,7 @@ class Speaker {
     }
   }
 
+  @override
   Future<void> stop() async {
     try {
       await _tts?.stop();

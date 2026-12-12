@@ -6,6 +6,17 @@ import 'package:shared_preferences/shared_preferences.dart';
 import 'online_checker.dart';
 import 'reminders.dart';
 
+/// Rythme de la dictée orale (temps laissé pour écrire chaque groupe).
+enum DictationPace {
+  slow('Lent', 1.5),
+  normal('Normal', 1.0),
+  fast('Rapide', 0.65);
+
+  const DictationPace(this.label, this.factor);
+  final String label;
+  final double factor;
+}
+
 /// Réglages de l'application (persistés) et services associés.
 class AppSettings extends ChangeNotifier {
   AppSettings({SharedPreferences? prefs, Reminders? reminders, OnlineChecker? checker})
@@ -38,6 +49,11 @@ class AppSettings extends ChangeNotifier {
   /// Lecture facilitée : lettres, mots et lignes plus espacés.
   bool easyReading = false;
 
+  /// Dictée orale : rythme, ponctuation dite à voix haute, groupes lus deux fois.
+  DictationPace dictationPace = DictationPace.normal;
+  bool dictationPunctuation = true;
+  bool dictationRepeat = true;
+
   Future<void> load() async {
     _prefs ??= await SharedPreferences.getInstance();
     final raw = _prefs!.getString(_key);
@@ -51,6 +67,10 @@ class AppSettings extends ChangeNotifier {
       final scale = (j['scale'] as num?)?.toDouble() ?? 1.0;
       textScale = textScales.contains(scale) ? scale : 1.0;
       easyReading = j['easy'] as bool? ?? false;
+      final pace = j['dictPace'] as int? ?? DictationPace.normal.index;
+      dictationPace = DictationPace.values[pace.clamp(0, DictationPace.values.length - 1)];
+      dictationPunctuation = j['dictPunct'] as bool? ?? true;
+      dictationRepeat = j['dictRepeat'] as bool? ?? true;
     } catch (_) {
       // Réglages illisibles : valeurs par défaut.
     }
@@ -68,6 +88,9 @@ class AppSettings extends ChangeNotifier {
         'minute': reminderMinute,
         'scale': textScale,
         'easy': easyReading,
+        'dictPace': dictationPace.index,
+        'dictPunct': dictationPunctuation,
+        'dictRepeat': dictationRepeat,
       }),
     );
   }
@@ -81,6 +104,14 @@ class AppSettings extends ChangeNotifier {
 
   Future<void> setEasyReading(bool value) async {
     easyReading = value;
+    notifyListeners();
+    await _save();
+  }
+
+  Future<void> setDictation({DictationPace? pace, bool? punctuation, bool? repeat}) async {
+    dictationPace = pace ?? dictationPace;
+    dictationPunctuation = punctuation ?? dictationPunctuation;
+    dictationRepeat = repeat ?? dictationRepeat;
     notifyListeners();
     await _save();
   }

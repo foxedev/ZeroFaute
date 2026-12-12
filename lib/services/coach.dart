@@ -1,9 +1,11 @@
 import '../data/curriculum.dart';
+import '../models/dictation.dart';
 import '../models/lesson.dart';
+import 'dictation.dart' show suggestedDictationLevel;
 import 'progress.dart';
 import 'traps.dart';
 
-enum RecKind { diagnostic, review, traps, challenge, priorityLesson, weakLesson, nextLesson, exam }
+enum RecKind { diagnostic, review, traps, challenge, dictation, priorityLesson, weakLesson, nextLesson, exam }
 
 class Recommendation {
   const Recommendation({
@@ -72,6 +74,20 @@ List<Recommendation> recommend(ProgressStore s, {DateTime? now}) {
     ));
   }
 
+  // Dictée orale : tous les deux jours, au niveau de l'utilisateur. Elle est
+  // placée juste après la première leçon prioritaire (voir plus bas).
+  Recommendation? dictationRec;
+  final lastDict = s.lastDictationDay == null ? null : DateTime.tryParse(s.lastDictationDay!);
+  if (lastDict == null || DateTime.parse(today).difference(lastDict).inDays >= 2) {
+    final lvl = s.dictationLevel ?? suggestedDictationLevel(s);
+    dictationRec = Recommendation(
+      kind: RecKind.dictation,
+      title: 'Dictée orale',
+      subtitle: 'Niveau $lvl — ${dictationLevel(lvl).name} : écoutez, écrivez, chaque faute est expliquée.',
+      minutes: lvl >= 3 ? 10 : 7,
+    );
+  }
+
   Lesson? firstUndone(CourseModule m) {
     for (final l in m.lessons) {
       final best = s.lessonBest[l.id];
@@ -98,6 +114,11 @@ List<Recommendation> recommend(ProgressStore s, {DateTime? now}) {
         if (recs.where((r) => r.kind == RecKind.priorityLesson).length >= 2) break;
       }
     }
+  }
+
+  if (dictationRec != null) {
+    final firstPriority = recs.indexWhere((r) => r.kind == RecKind.priorityLesson);
+    recs.insert(firstPriority < 0 ? recs.length : firstPriority + 1, dictationRec);
   }
 
   // Leçons déjà faites mais fragiles.

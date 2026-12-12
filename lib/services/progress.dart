@@ -57,6 +57,70 @@ int nextStreak({required String? lastDay, required String today, required int st
   return diff == 1 ? streak + 1 : 1;
 }
 
+/// Résultats d'une dictée (mode oral).
+class DictationRecord {
+  DictationRecord({required this.best, required this.last, required this.attempts, required this.lastDay});
+
+  /// Moins de fautes obtenues.
+  int best;
+  int last;
+  int attempts;
+  String lastDay;
+
+  Map<String, dynamic> toJson() => {'b': best, 'l': last, 'n': attempts, 'd': lastDay};
+  factory DictationRecord.fromJson(Map<String, dynamic> j) => DictationRecord(
+        best: j['b'] as int,
+        last: j['l'] as int,
+        attempts: j['n'] as int,
+        lastDay: j['d'] as String,
+      );
+}
+
+/// Une dictée passée (historique).
+class DictationAttempt {
+  const DictationAttempt({required this.id, required this.day, required this.fautes, required this.words, required this.level});
+  final String id;
+  final String day;
+  final int fautes;
+  final int words;
+
+  /// Niveau de l'utilisateur après cette dictée.
+  final int level;
+
+  Map<String, dynamic> toJson() => {'i': id, 'd': day, 'f': fautes, 'w': words, 'l': level};
+  factory DictationAttempt.fromJson(Map<String, dynamic> j) => DictationAttempt(
+        id: j['i'] as String,
+        day: j['d'] as String,
+        fautes: j['f'] as int,
+        words: j['w'] as int,
+        level: j['l'] as int,
+      );
+}
+
+/// Ce qu'une dictée a changé.
+class DictationOutcome {
+  const DictationOutcome({
+    required this.passed,
+    required this.levelBefore,
+    required this.levelAfter,
+    required this.xpGained,
+    required this.newBest,
+    required this.reviewAdded,
+  });
+  final bool passed;
+  final int levelBefore;
+  final int levelAfter;
+  final int xpGained;
+  final bool newBest;
+  final int reviewAdded;
+
+  bool get levelUp => levelAfter > levelBefore;
+  bool get levelDown => levelAfter < levelBefore;
+}
+
+/// Taille de l'historique des dictées.
+const int dictationHistorySize = 30;
+
 /// Progression de l'utilisateur, persistée localement.
 class ProgressStore extends ChangeNotifier {
   ProgressStore([SharedPreferences? prefs]) : _prefs = prefs;
@@ -94,6 +158,23 @@ class ProgressStore extends ChangeNotifier {
   /// Carnet d'erreurs : clé d'exercice → état Leitner.
   final Map<String, LeitnerEntry> mistakes = {};
 
+  /// Dictées (mode oral) : niveau atteint (null tant qu'aucune n'est faite).
+  int? dictationLevel;
+
+  /// Dictées réussies d'affilée au niveau actuel (ou au-dessus).
+  int dictationPassStreak = 0;
+
+  /// Dictées très difficiles d'affilée.
+  int dictationStruggleStreak = 0;
+
+  /// Résultats par dictée.
+  final Map<String, DictationRecord> dictationRecords = {};
+
+  /// Les dernières dictées, de la plus ancienne à la plus récente.
+  final List<DictationAttempt> dictationHistory = [];
+
+  String? get lastDictationDay => dictationHistory.isEmpty ? null : dictationHistory.last.day;
+
   Future<void> load() async {
     _prefs ??= await SharedPreferences.getInstance();
     final raw = _prefs!.getString(_key);
@@ -126,6 +207,11 @@ class ProgressStore extends ChangeNotifier {
         'traps': trapScores,
         'best': lessonBest,
         'mistakes': mistakes.map((k, v) => MapEntry(k, v.toJson())),
+        'dictLevel': dictationLevel,
+        'dictPass': dictationPassStreak,
+        'dictStruggle': dictationStruggleStreak,
+        'dictRecords': dictationRecords.map((k, v) => MapEntry(k, v.toJson())),
+        'dictHistory': [for (final a in dictationHistory) a.toJson()],
       };
 
   /// Remplace la progression par [j] ; lève une exception si [j] est invalide
@@ -136,6 +222,11 @@ class ProgressStore extends ChangeNotifier {
     final newBest = (j['best'] as Map<String, dynamic>? ?? {}).map((k, v) => MapEntry(k, v as int));
     final newMistakes = (j['mistakes'] as Map<String, dynamic>? ?? {})
         .map((k, v) => MapEntry(k, LeitnerEntry.fromJson(v as Map<String, dynamic>)));
+    final newRecords = (j['dictRecords'] as Map<String, dynamic>? ?? {})
+        .map((k, v) => MapEntry(k, DictationRecord.fromJson(v as Map<String, dynamic>)));
+    final newHistory = [
+      for (final a in j['dictHistory'] as List<dynamic>? ?? const []) DictationAttempt.fromJson(a as Map<String, dynamic>),
+    ];
     final values = (
       xp: j['xp'] as int? ?? 0,
       streak: j['streak'] as int? ?? 0,
@@ -147,6 +238,9 @@ class ProgressStore extends ChangeNotifier {
       lastExamDay: j['lastExamDay'] as String?,
       lastChallengeDay: j['lastChallengeDay'] as String?,
       lastTrapsDay: j['lastTrapsDay'] as String?,
+      dictLevel: j['dictLevel'] as int?,
+      dictPass: j['dictPass'] as int? ?? 0,
+      dictStruggle: j['dictStruggle'] as int? ?? 0,
     );
     xp = values.xp;
     streak = values.streak;
@@ -168,6 +262,15 @@ class ProgressStore extends ChangeNotifier {
     mistakes
       ..clear()
       ..addAll(newMistakes);
+    dictationLevel = values.dictLevel;
+    dictationPassStreak = values.dictPass;
+    dictationStruggleStreak = values.dictStruggle;
+    dictationRecords
+      ..clear()
+      ..addAll(newRecords);
+    dictationHistory
+      ..clear()
+      ..addAll(newHistory);
   }
 
   /// Préfixe des codes de sauvegarde (version du format).
@@ -228,7 +331,7 @@ class ProgressStore extends ChangeNotifier {
 
   /// Leçon déduite d'une clé « idLeçon#index » (null pour la banque et les exercices générés).
   static String? defaultTopic(String key) {
-    if (key.startsWith('gen:')) return null;
+    if (key.startsWith('gen:') || key.startsWith('dict:')) return null;
     final i = key.indexOf('#');
     if (i <= 0) return null;
     final id = key.substring(0, i);
@@ -284,6 +387,100 @@ class ProgressStore extends ChangeNotifier {
     return gained;
   }
 
+  /// Enregistre une dictée corrigée.
+  ///
+  /// Le niveau monte après [passesToLevelUp] dictées réussies d'affilée
+  /// (au plus [passMark] fautes) et redescend après [strugglesToLevelDown]
+  /// dictées à [struggle] fautes ou plus. Réussir une dictée d'un niveau
+  /// supérieur y fait passer directement.
+  Future<DictationOutcome> recordDictation({
+    required String id,
+    required int dictationLevelOfText,
+    required int fautes,
+    required int words,
+    required int passMark,
+    required int struggle,
+    required int passesToLevelUp,
+    required int strugglesToLevelDown,
+    required int startLevel,
+    required int maxLevel,
+    List<String> errorLessons = const [],
+    List<String> masteredLessons = const [],
+    List<String> reviewKeys = const [],
+    DateTime? now,
+  }) async {
+    final t = now ?? DateTime.now();
+    final today = dayKey(t);
+    final before = startLevel;
+    var level = before;
+    final passed = fautes <= passMark;
+
+    if (passed && dictationLevelOfText > level) {
+      level = dictationLevelOfText;
+      dictationPassStreak = 0;
+      dictationStruggleStreak = 0;
+    } else if (passed && dictationLevelOfText >= level) {
+      dictationStruggleStreak = 0;
+      dictationPassStreak++;
+      if (dictationPassStreak >= passesToLevelUp && level < maxLevel) {
+        level++;
+        dictationPassStreak = 0;
+      }
+    } else if (fautes >= struggle && dictationLevelOfText <= level) {
+      dictationPassStreak = 0;
+      dictationStruggleStreak++;
+      if (dictationStruggleStreak >= strugglesToLevelDown && level > 1) {
+        level--;
+        dictationStruggleStreak = 0;
+      }
+    } else if (!passed && dictationLevelOfText >= level) {
+      dictationPassStreak = 0;
+    }
+    dictationLevel = level;
+
+    // Pièges : chaque mot piège réussi fait fondre le score de sa règle (sauf si
+    // la même règle a été ratée dans cette dictée), puis chaque faute compte.
+    for (final l in masteredLessons) {
+      if (!errorLessons.contains(l)) _updateTrap(l, true);
+    }
+    for (final l in errorLessons) {
+      _updateTrap(l, false);
+    }
+    var added = 0;
+    for (final k in reviewKeys) {
+      if (!mistakes.containsKey(k)) added++;
+      mistakes[k] = LeitnerEntry(box: 0, due: t);
+    }
+
+    final rec = dictationRecords[id];
+    final newBest = rec == null || fautes < rec.best;
+    dictationRecords[id] = DictationRecord(
+      best: rec == null ? fautes : (fautes < rec.best ? fautes : rec.best),
+      last: fautes,
+      attempts: (rec?.attempts ?? 0) + 1,
+      lastDay: today,
+    );
+    dictationHistory.add(DictationAttempt(id: id, day: today, fautes: fautes, words: words, level: level));
+    while (dictationHistory.length > dictationHistorySize) {
+      dictationHistory.removeAt(0);
+    }
+
+    final gained = (fautes == 0 ? 60 : (50 - 8 * fautes).clamp(10, 50)) + 10 * (dictationLevelOfText - 1);
+    xp += gained;
+    streak = nextStreak(lastDay: lastDay, today: today, streak: streak);
+    lastDay = today;
+    notifyListeners();
+    await _save();
+    return DictationOutcome(
+      passed: passed,
+      levelBefore: before,
+      levelAfter: level,
+      xpGained: gained,
+      newBest: newBest && rec != null,
+      reviewAdded: added,
+    );
+  }
+
   /// Enregistre le résultat du test de diagnostic.
   Future<void> completeDiagnostic(Map<String, int> moduleScores) async {
     diagnostic = Map.of(moduleScores);
@@ -323,6 +520,11 @@ class ProgressStore extends ChangeNotifier {
     trapScores.clear();
     lessonBest.clear();
     mistakes.clear();
+    dictationLevel = null;
+    dictationPassStreak = 0;
+    dictationStruggleStreak = 0;
+    dictationRecords.clear();
+    dictationHistory.clear();
     notifyListeners();
     await _save();
   }

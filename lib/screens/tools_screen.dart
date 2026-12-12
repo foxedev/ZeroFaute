@@ -28,6 +28,13 @@ class ToolsScreen extends StatelessWidget {
           onTap: () => open(const AssistantScreen()),
         ),
         _ToolCard(
+          icon: Icons.hearing,
+          title: 'Dictées orales',
+          text: 'L\'application dicte, vous écrivez, puis chaque faute est expliquée. Le niveau s\'adapte à vos résultats '
+              'et une dictée peut cibler vos pièges.',
+          onTap: () => openDictations(context),
+        ),
+        _ToolCard(
           icon: Icons.track_changes,
           title: 'Mes pièges',
           text: 'Les règles que vous ratez le plus, avec la question à vous poser : votre grille de relecture personnelle.',

@@ -3,8 +3,8 @@ import 'dart:math';
 import 'package:flutter/material.dart';
 
 import '../models/exercise.dart';
+import '../services/alignment.dart';
 import '../services/proofreading.dart' show sentencesOf;
-import '../services/rectifications.dart';
 import '../services/speech.dart';
 
 const _okColor = Color(0xFF2E9E5B);
@@ -598,36 +598,6 @@ class _ExerciseViewState extends State<ExerciseView> {
         ),
     ]);
   }
-}
-
-/// Pour chaque mot attendu, vrai s'il se retrouve, dans l'ordre, dans la
-/// saisie (graphies rectifiées admises). Plus longue sous-suite commune.
-List<bool> alignedMatches(List<String> expected, List<String> got) {
-  final n = expected.length;
-  final m = got.length;
-  final dp = List.generate(n + 1, (_) => List.filled(m + 1, 0));
-  for (var i = n - 1; i >= 0; i--) {
-    for (var j = m - 1; j >= 0; j--) {
-      dp[i][j] = tokenMatches(expected[i], got[j])
-          ? dp[i + 1][j + 1] + 1
-          : (dp[i + 1][j] >= dp[i][j + 1] ? dp[i + 1][j] : dp[i][j + 1]);
-    }
-  }
-  final ok = List.filled(n, false);
-  var i = 0;
-  var j = 0;
-  while (i < n && j < m) {
-    if (tokenMatches(expected[i], got[j]) && dp[i][j] == dp[i + 1][j + 1] + 1) {
-      ok[i] = true;
-      i++;
-      j++;
-    } else if (dp[i + 1][j] >= dp[i][j + 1]) {
-      i++;
-    } else {
-      j++;
-    }
-  }
-  return ok;
 }
 
 enum _TileState { idle, correct, wrong }

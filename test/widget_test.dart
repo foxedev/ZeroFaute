@@ -5,6 +5,7 @@ import 'package:zero_faute/data/curriculum.dart';
 import 'package:zero_faute/main.dart';
 import 'package:zero_faute/models/exercise.dart';
 import 'package:zero_faute/screens/session_screen.dart';
+import 'package:zero_faute/services/alignment.dart';
 import 'package:zero_faute/services/progress.dart';
 import 'package:zero_faute/widgets/exercise_view.dart';
 

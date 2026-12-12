@@ -3,6 +3,8 @@ import 'dart:math';
 import 'package:flutter/material.dart';
 
 import '../models/exercise.dart';
+import '../services/proofreading.dart' show sentencesOf;
+import '../services/rectifications.dart';
 import '../services/speech.dart';
 
 const _okColor = Color(0xFF2E9E5B);
@@ -36,6 +38,9 @@ class _ExerciseViewState extends State<ExerciseView> {
   final _focus = FocusNode();
 
   bool _checked = false;
+
+  /// Réponse acceptée grâce à une graphie rectifiée de 1990.
+  bool _rectified = false;
   bool _correct = false;
 
   // qcm / gap
@@ -98,8 +103,17 @@ class _ExerciseViewState extends State<ExerciseView> {
     super.dispose();
   }
 
-  Future<void> _speak(bool slow) async {
-    final ok = await Speaker.instance.speak(ex.answers.first, slow: slow);
+  /// Phrases d'une dictée longue (une seule pour une dictée courte).
+  late final List<String> _sentences =
+      ex.type == ExerciseType.dictation ? sentencesOf(ex.answers.first) : const [];
+
+  bool get _longDictation => _sentences.length > 1;
+
+  /// Dictée longue : lecture lente activée.
+  bool _slow = false;
+
+  Future<void> _speak(bool slow, {String? text}) async {
+    final ok = await Speaker.instance.speak(text ?? ex.answers.first, slow: slow);
     if (!ok && mounted) {
       ScaffoldMessenger.of(context).showSnackBar(const SnackBar(
         content: Text('Synthèse vocale indisponible sur cet appareil. Voici la phrase : touchez « Afficher le texte ».'),
@@ -139,7 +153,9 @@ class _ExerciseViewState extends State<ExerciseView> {
       case ExerciseType.typed:
       case ExerciseType.dictation:
       case ExerciseType.copy:
-        ok = ex.checkText(_text.text);
+        final match = ex.matchText(_text.text);
+        ok = match != AnswerMatch.wrong;
+        _rectified = match == AnswerMatch.rectified;
       case ExerciseType.spot:
         ok = _spotSel.length == ex.wrongIndexes.length && _spotSel.containsAll(ex.wrongIndexes);
       case ExerciseType.findError:
@@ -207,25 +223,47 @@ class _ExerciseViewState extends State<ExerciseView> {
         return Column(crossAxisAlignment: CrossAxisAlignment.stretch, children: [
           Text(ex.prompt, style: t.titleLarge),
           const SizedBox(height: 12),
-          Row(children: [
-            Expanded(
-              child: FilledButton.tonalIcon(
-                onPressed: () => _speak(false),
+          if (_longDictation) ...[
+            Wrap(spacing: 8, runSpacing: 8, children: [
+              FilledButton.tonalIcon(
+                onPressed: () => _speak(_slow),
                 icon: const Icon(Icons.volume_up),
-                label: const Text('Écouter'),
+                label: const Text('Tout écouter'),
               ),
-            ),
-            const SizedBox(width: 8),
-            Expanded(
-              child: FilledButton.tonalIcon(
-                onPressed: () => _speak(true),
-                icon: const Icon(Icons.slow_motion_video),
+              for (var i = 0; i < _sentences.length; i++)
+                ActionChip(
+                  avatar: const Icon(Icons.play_arrow, size: 18),
+                  label: Text('Phrase ${i + 1}'),
+                  onPressed: () => _speak(_slow, text: _sentences[i]),
+                ),
+              FilterChip(
                 label: const Text('Lentement'),
+                selected: _slow,
+                onSelected: (v) => setState(() => _slow = v),
               ),
-            ),
-          ]),
+            ]),
+            const SizedBox(height: 4),
+            Text('Écoutez une phrase, écrivez-la, puis passez à la suivante. Relisez tout avant de vérifier.', style: t.bodySmall),
+          ] else
+            Row(children: [
+              Expanded(
+                child: FilledButton.tonalIcon(
+                  onPressed: () => _speak(false),
+                  icon: const Icon(Icons.volume_up),
+                  label: const Text('Écouter'),
+                ),
+              ),
+              const SizedBox(width: 8),
+              Expanded(
+                child: FilledButton.tonalIcon(
+                  onPressed: () => _speak(true),
+                  icon: const Icon(Icons.slow_motion_video),
+                  label: const Text('Lentement'),
+                ),
+              ),
+            ]),
           const SizedBox(height: 16),
-          _answerField('Écrivez la phrase', lines: 3),
+          _answerField(_longDictation ? 'Écrivez le texte' : 'Écrivez la phrase', lines: _longDictation ? 7 : 3),
           if (!_checked)
             TextButton(
               onPressed: () => showDialog<void>(
@@ -507,6 +545,12 @@ class _ExerciseViewState extends State<ExerciseView> {
                 const SizedBox(width: 8),
                 Text(_correct ? 'Bravo !' : 'Pas tout à fait', style: TextStyle(color: color, fontWeight: FontWeight.bold, fontSize: 18)),
               ]),
+              if (_correct && _rectified) ...[
+                const SizedBox(height: 6),
+                Text('Graphie rectifiée (1990) acceptée. Orthographe traditionnelle :',
+                    style: TextStyle(color: scheme.onSurfaceVariant)),
+                Text(ex.correctAnswerText, style: const TextStyle(fontWeight: FontWeight.bold, fontSize: 17)),
+              ],
               if (!_correct) ...[
                 const SizedBox(height: 6),
                 Text('Bonne réponse :', style: TextStyle(color: scheme.onSurfaceVariant)),
@@ -531,22 +575,59 @@ class _ExerciseViewState extends State<ExerciseView> {
     );
   }
 
-  /// Compare mot à mot la saisie et la phrase attendue.
+  /// Compare mot à mot la saisie et le texte attendu : un mot oublié ou
+  /// ajouté ne décale pas la suite (alignement par plus longue sous-suite
+  /// commune).
   Widget _dictationDiff() {
     final expected = normalizeAnswer(ex.answers.first).split(' ');
     final got = normalizeAnswer(_text.text).split(' ');
-    return Wrap(spacing: 4, children: [
-      for (var i = 0; i < expected.length; i++)
-        Text(
-          expected[i],
-          style: TextStyle(
-            fontSize: 17,
-            fontWeight: FontWeight.bold,
-            color: i < got.length && got[i] == expected[i] ? _okColor : _koColor,
+    final ok = alignedMatches(expected, got);
+    final wrong = ok.where((x) => !x).length;
+    return Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
+      Wrap(spacing: 4, children: [
+        for (var i = 0; i < expected.length; i++)
+          Text(
+            expected[i],
+            style: TextStyle(fontSize: 17, fontWeight: FontWeight.bold, color: ok[i] ? _okColor : _koColor),
           ),
+      ]),
+      if (wrong > 0 && expected.length > 12)
+        Padding(
+          padding: const EdgeInsets.only(top: 4),
+          child: Text(wrong == 1 ? '1 mot à revoir (en rouge).' : '$wrong mots à revoir (en rouge).'),
         ),
     ]);
   }
+}
+
+/// Pour chaque mot attendu, vrai s'il se retrouve, dans l'ordre, dans la
+/// saisie (graphies rectifiées admises). Plus longue sous-suite commune.
+List<bool> alignedMatches(List<String> expected, List<String> got) {
+  final n = expected.length;
+  final m = got.length;
+  final dp = List.generate(n + 1, (_) => List.filled(m + 1, 0));
+  for (var i = n - 1; i >= 0; i--) {
+    for (var j = m - 1; j >= 0; j--) {
+      dp[i][j] = tokenMatches(expected[i], got[j])
+          ? dp[i + 1][j + 1] + 1
+          : (dp[i + 1][j] >= dp[i][j + 1] ? dp[i + 1][j] : dp[i][j + 1]);
+    }
+  }
+  final ok = List.filled(n, false);
+  var i = 0;
+  var j = 0;
+  while (i < n && j < m) {
+    if (tokenMatches(expected[i], got[j]) && dp[i][j] == dp[i + 1][j + 1] + 1) {
+      ok[i] = true;
+      i++;
+      j++;
+    } else if (dp[i + 1][j] >= dp[i][j + 1]) {
+      i++;
+    } else {
+      j++;
+    }
+  }
+  return ok;
 }
 
 enum _TileState { idle, correct, wrong }

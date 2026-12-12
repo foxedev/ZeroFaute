@@ -35,6 +35,9 @@ void main() {
     expect(marked('ponctuation', 'Bonjour. comment vas-tu ?'), ['c', '?']);
     expect(marked('ant', 'Des journées fatigantes, en négligeant le reste. Avant tout.'), ['fatigantes', 'négligeant']);
     expect(marked('negation', 'On a pas compris.'), ['On', 'pas']);
+    expect(marked('majuscules', 'Le 3 Mai, M. Dupont lit la 2ème page, etc.'), ['Le', '3', 'Mai', 'M', 'Dupont', '2ème', 'etc.']);
+    expect(marked('majuscules', 'Prix : 1 250,50 € à la SNCF.'), ['Prix', '1 250,50', 'SNCF']);
+    expect(marked('majuscules', 'rien à signaler'), isEmpty);
     expect(proofPasses.firstWhere((p) => p.id == 'rebours').highlights('Texte.'), isEmpty);
   });
 

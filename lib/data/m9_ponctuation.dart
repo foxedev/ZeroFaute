@@ -5,7 +5,7 @@ final module9 = CourseModule(
   id: 'm9',
   title: 'Ponctuation et typographie',
   emoji: '✒️',
-  goal: 'Virgules, espaces, majuscules, nombres et abréviations.',
+  goal: 'Virgules, espaces, majuscules, noms propres, nombres, sigles et abréviations.',
   lessons: [
     Lesson(
       id: 'm9l1',
@@ -141,6 +141,131 @@ final module9 = CourseModule(
         spot('Il a vingt-deux ans et sa sœur en a dix-huit.', 'Phrase correcte.'),
         vf('On écrit « dit-il » sans « -t- » car le verbe se termine déjà par un t.', true, 'Le t se prononce déjà.'),
         order(['Où', 'va-t-il', 'ce', 'soir', '?'], 'Inversion : va-t-il.'),
+      ],
+    ),
+    Lesson(
+      id: 'm9l4',
+      title: 'Majuscules et noms propres',
+      subtitle: 'Lieux, institutions, fêtes, titres, majuscules accentuées',
+      rules: const [
+        RuleCard(
+          'Nom propre et nom commun',
+          'La majuscule marque ce qui est unique : personnes, pays, villes, fleuves, montagnes, rues. '
+              'Le nom commun qui accompagne le nom propre reste en minuscule : l\'océan Atlantique, la mer Méditerranée, le mont Blanc, la rue de la Paix, la tour Eiffel. '
+              'Les noms de famille ne prennent pas de s au pluriel : les Martin.',
+          examples: ['la Loire', 'l\'océan Atlantique', 'la tour Eiffel', 'les Dupont'],
+        ),
+        RuleCard(
+          'Institutions, fêtes et événements',
+          'Organisme unique : majuscule au premier nom, l\'adjectif qui suit reste en minuscule (l\'Assemblée nationale, la Sécurité sociale). '
+              'On écrit le ministère de l\'Intérieur, l\'État (la nation) mais l\'état (la condition), la République. '
+              'Fêtes : Noël, Pâques, la Toussaint, la Saint-Valentin (trait d\'union pour la fête, mais saint Valentin pour le saint). '
+              'Événements : la Révolution française, la Seconde Guerre mondiale.',
+          examples: ['l\'Assemblée nationale', 'l\'État / en bon état', 'la Saint-Jean', 'la Seconde Guerre mondiale'],
+        ),
+        RuleCard(
+          'Points cardinaux, titres d\'œuvres, accents',
+          'Point cardinal : minuscule pour une direction (le nord de la ville), majuscule pour une région (le Nord, le Midi, l\'Amérique du Sud). '
+              'Titre d\'œuvre : majuscule au premier mot ; s\'il s\'agit d\'un article défini, aussi au nom qui suit et à l\'adjectif placé devant (Le Petit Prince, Les Misérables). '
+              'Les majuscules gardent leurs accents : À bientôt, État, Ça va, Émile.',
+          examples: ['le sud de Lyon / le Sud-Ouest', 'Le Petit Prince', 'À demain !', 'Écoles fermées'],
+          tip: 'Sans accent, une majuscule peut tromper : « PECHEUR » = pêcheur ou pécheur ?',
+        ),
+      ],
+      exercises: [
+        qcm('Quelle phrase est correcte ?', ['Il habite dans le Sud de la ville.', 'Il habite dans le sud de la ville.'], 1,
+            'Direction ou partie d\'un lieu : minuscule. La majuscule est pour la région : le Sud, le Midi.'),
+        gap('Ils ont traversé l\'___ Atlantique à la voile.', ['océan', 'Océan'], 0,
+            'Le nom commun géographique (océan, mer, mont, rue) reste en minuscule ; seul le nom propre prend la majuscule.'),
+        qcm('Quelle écriture est correcte ?', ['la Seconde Guerre Mondiale', 'la Seconde Guerre mondiale', 'la seconde guerre mondiale'], 1,
+            'Événement historique : majuscule au nom et à l\'adjectif placé avant ; l\'adjectif placé après reste en minuscule.'),
+        qcm('Quelle écriture est correcte ?', ['l\'Assemblée Nationale', 'l\'Assemblée nationale', 'l\'assemblée nationale'], 1,
+            'Institution unique : majuscule au premier nom ; l\'adjectif qui suit reste en minuscule.'),
+        gap('Le ministère de l\'___ a publié un communiqué.', ['Intérieur', 'intérieur'], 0,
+            'On écrit « le ministère de l\'Intérieur » : ministère en minuscule, le domaine en majuscule.'),
+        qcm('Quelle phrase est correcte ?', ['L\'état a voté une nouvelle loi.', 'L\'État a voté une nouvelle loi.'], 1,
+            'L\'État (la nation, les pouvoirs publics) prend une majuscule ; « l\'état » (la condition) n\'en prend pas : en bon état.'),
+        typed('Écrivez en début de phrase, avec la bonne majuscule : « à bientôt » → ___', ['À bientôt'],
+            'Les majuscules gardent leurs accents : À, É, È, Ç.'),
+        vf('En français, les majuscules prennent les accents : on écrit « État » et « À demain ».', true,
+            'L\'Académie française recommande l\'accent sur les majuscules : il évite des confusions (PECHEUR : pêcheur ou pécheur ?).'),
+        gap('Nous fêterons la ___ en amoureux.', ['Saint-Valentin', 'saint Valentin', 'Saint Valentin'], 0,
+            'La fête : majuscule et trait d\'union (la Saint-Valentin) ; le saint lui-même : saint Valentin.'),
+        qcm('Comment écrire le titre du livre de Saint-Exupéry ?', ['le petit prince', 'Le petit prince', 'Le Petit Prince'], 2,
+            'Titre commençant par un article défini : majuscule à l\'article, au nom qui suit et à l\'adjectif placé devant ce nom.'),
+        spot('Nous partirons en {Juillet|juillet} vers le {Sud|sud} de l\'Espagne.',
+            'Mois et direction : minuscules. L\'Espagne, nom de pays, garde sa majuscule.'),
+        spot('Le président de la {république|République} recevra les {Maires|maires} de France.',
+            'La République (l\'État) : majuscule. « président » et « maires » sont des noms communs : minuscule.'),
+        err('Nous avons fêté Noël chez les Dupont, le 25 Décembre.', 9, 'décembre.',
+            'Les mois s\'écrivent en minuscule. Noël (fête) prend une majuscule ; « les Dupont » : pas de s aux noms de famille.'),
+        assoc('Associez chaque description à son écriture.', [
+          'un habitant de Paris|un Parisien',
+          'la langue de l\'Italie|l\'italien',
+          'un produit d\'Espagne|un produit espagnol',
+          'la fête du 25 décembre|Noël',
+        ], 'Habitants et fêtes : majuscule ; langues et adjectifs : minuscule.'),
+        dictee('À Pâques, nous irons voir la tour Eiffel avec les Martin.',
+            'À : majuscule accentuée ; Pâques : fête ; la tour Eiffel : nom commun en minuscule, nom propre en majuscule ; les Martin : pas de s.'),
+      ],
+    ),
+    Lesson(
+      id: 'm9l5',
+      title: 'Sigles, abréviations et symboles',
+      subtitle: 'SNCF, M., Mme, etc., n°, 25 %, 12 €, 9 h 30',
+      rules: const [
+        RuleCard(
+          'Les sigles',
+          'Un sigle s\'écrit en capitales, sans points : la SNCF, la TVA, un PDG. Il est invariable : des PME, des CD. '
+              'Un sigle qui se prononce comme un mot et qui est entré dans l\'usage peut s\'écrire comme un nom ordinaire : l\'Unesco, un ovni, le sida.',
+          examples: ['la SNCF', 'des PME', 'l\'Unesco'],
+        ),
+        RuleCard(
+          'Les abréviations',
+          'On met un point quand la fin du mot est coupée : M. (Monsieur), MM. (Messieurs), p. (page), cf. '
+              'Pas de point quand l\'abréviation garde la dernière lettre du mot : Mme, Mlle, Dr, Me (maître), n°. '
+              '« etc. » prend un seul point, jamais de points de suspension, et une virgule avant.',
+          examples: ['M. Durand', 'Mme Leroy', 'le Dr Martin', 'des pommes, des poires, etc.'],
+          tip: 'Monsieur s\'abrège M. en français ; Mr est l\'abréviation anglaise.',
+        ),
+        RuleCard(
+          'Symboles, unités, ordinaux',
+          'Les symboles se placent après le nombre, avec une espace (insécable), sans point ni s : 25 %, 12 €, 10 km, 3 kg, 9 h 30. '
+              'Ordinaux : 1er, 1re, 2e (pas 1ère, 2ème ni 2nd) ; siècles en chiffres romains : le XXIe siècle.',
+          examples: ['25 %', '15 €', '12 km', '9 h 30', 'la 1re place', 'le XXIe siècle'],
+        ),
+      ],
+      exercises: [
+        qcm('Quelle écriture est correcte ?', ['la S.N.C.F.', 'la SNCF', 'la Sncf'], 1, 'Sigle : capitales sans points.'),
+        gap('Les ___ embauchent de plus en plus.', ['PME', 'PMEs', 'PME\'s'], 0, 'Les sigles sont invariables : des PME.'),
+        qcm('Comment abrège-t-on « Monsieur » en français ?', ['Mr', 'M.', 'Mr.'], 1, 'En français : M. (Mr est l\'abréviation anglaise).'),
+        vf('On écrit « Mme » sans point, car l\'abréviation garde la dernière lettre du mot.', true,
+            'Point seulement si la fin du mot est coupée (M. pour Monsieur) ; pas de point pour Mme, Dr, Me, n°.'),
+        qcm('Quelle écriture est correcte ?', ['des pommes, des poires, etc.', 'des pommes, des poires, etc...', 'des pommes, des poires etc…'], 0,
+            '« etc. » : une virgule avant, un seul point, jamais de points de suspension.'),
+        typed('Abrégez « numéro » : la chambre ___ 12', ['n°'], 'On écrit n° (n minuscule suivi du signe °).'),
+        qcm('Quelle écriture est correcte ?', ['25%', '25 %', '25 pour cents'], 1, 'Une espace (insécable) entre le nombre et le symbole : 25 %, 12 €, 10 km.'),
+        qcm('Quelle écriture est correcte ?', ['€15', '15 €', '15€'], 1, 'Le symbole de l\'euro se place après le nombre, avec une espace.'),
+        gap('La randonnée fait 12 ___.', ['km', 'kms', 'km.'], 0, 'Les symboles d\'unités sont invariables et sans point : 12 km, 3 kg.'),
+        typed('Abrégez « première » : elle est arrivée ___ au concours.', ['1re'],
+            'Abréviation recommandée : 1re (1er au masculin) ; « 1ère » est déconseillé.'),
+        qcm('Quelle écriture est correcte ?', ['le XXIème siècle', 'le XXIe siècle', 'le 21ème siècle'], 1,
+            'Siècle en chiffres romains (capitales) suivis de « e » : le XXIe siècle.'),
+        spot('Le rendez-vous est fixé à {9h30|9 h 30} avec {Mr|M.} Durand.',
+            'Heure : 9 h 30 (avec des espaces) ; Monsieur s\'abrège M. en français.'),
+        err('Nous avons rencontré le Dr. Martin hier.', 4, 'Dr',
+            'Docteur s\'abrège Dr, sans point : l\'abréviation garde la dernière lettre du mot (r).'),
+        assoc('Associez chaque mot à son abréviation.', [
+          'Madame|Mme',
+          'Messieurs|MM.',
+          'Maître (avocat)|Me',
+          'Docteur|Dr',
+          'numéro|n°',
+        ], 'Point seulement si la fin du mot est coupée (MM. pour Messieurs).'),
+        spot('Le prix affiché comprend la {t.v.a.|TVA} et les frais de port.',
+            'Sigle : capitales sans points (la TVA, la SNCF).'),
+        copie('Mme Leroy a réservé deux places dans le TGV de 9 h 30 : 45 € par personne.',
+            'Mme sans point ; TGV en capitales sans point ; 9 h 30 et 45 € avec des espaces.'),
       ],
     ),
   ],

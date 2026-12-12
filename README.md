@@ -6,7 +6,7 @@ Application mobile **Flutter** pour passer **de zéro à héros en français éc
 
 ## Ce que contient l'application
 
-### 1. Un parcours en 11 modules (37 leçons, 96 fiches de cours, 559 exercices, une banque de 63 phrases, textes, dictées et copies, et des exercices générés à volonté)
+### 1. Un parcours en 11 modules (39 leçons, 102 fiches de cours, 590 exercices, une banque de 73 phrases, textes, dictées et copies, et des exercices générés à volonté)
 
 | # | Module | Ce qu'on y apprend |
 |---|--------|--------------------|
@@ -18,7 +18,7 @@ Application mobile **Flutter** pour passer **de zéro à héros en français éc
 | 6 | ⏳ Conjugaison | présent, imparfait, passé composé, futur, conditionnel, impératif, subjonctif, -ai/-ais, passé simple, plus-que-parfait, verbes pièges (résoudre, acquérir, appeler…) |
 | 7 | ✍️ é / er / ez et participe passé | test « vendre / vendu », accord avec être, avoir, pronominaux, entraînement intensif, participe présent / adjectif verbal |
 | 8 | 📚 Orthographe d'usage | doubles consonnes, mots piégeux, adverbes en -ment, accents qui changent le sens (du/dû, sur/sûr, à/a…) |
-| 9 | ✒️ Ponctuation et typographie | virgule, espaces insécables, majuscules, nombres, abréviations, traits d'union, « -t- » euphonique, inversion |
+| 9 | ✒️ Ponctuation et typographie | virgule, espaces insécables, traits d'union, « -t- » euphonique, inversion, **majuscules et noms propres** (lieux, institutions, fêtes, titres d'œuvres, majuscules accentuées), **sigles, abréviations et symboles** (SNCF, M. / Mme, etc., n°, 25 %, 12 €, 9 h 30, 1re, XXIe siècle) |
 | 10 | ⚠️ Pièges et style | paronymes, pléonasmes, barbarismes, constructions fautives, négation (« ne » oublié, ne… que) |
 | 11 | 🏆 Rédiger sans faute | connecteurs, courriel professionnel, relecture en 6 passes, dictées finales, lettre de motivation |
 
@@ -30,12 +30,12 @@ Chaque leçon commence par une **fiche de cours** (règle, exemples, astuce mné
 |------|----------|
 | **QCM** | une question, un seul bon choix |
 | **Texte à trous** | choisir le mot qui complète la phrase |
-| **Écrire la réponse** | saisie libre (accents et majuscules vérifiés) |
+| **Écrire la réponse** | saisie libre (accents et majuscules vérifiés ; graphies rectifiées de 1990 acceptées) |
 | **Trouver la faute** | toucher le mot erroné dans la phrase |
 | **Remettre dans l'ordre** | reconstruire la phrase |
 | **Vrai ou faux** | juger une affirmation |
 | **Associer** | relier deux colonnes |
-| **Dictée** | écouter (voix française du téléphone, vitesse normale ou lente) puis écrire ; comparaison mot à mot |
+| **Dictée** | écouter (voix française du téléphone, vitesse normale ou lente) puis écrire ; comparaison mot à mot, alignée même si un mot manque ; **dictées longues** écoutées phrase par phrase |
 | **Repérer les fautes** | format examen : toucher les mots fautifs d'une phrase qui peut contenir 0, 1, 2 ou 3 erreurs |
 | **Copie de mémoire** | lire une phrase, la masquer, la réécrire ; comparaison mot à mot |
 
@@ -60,7 +60,9 @@ L'application ne vous laisse jamais sans suite :
 - **Mes pièges** : les règles que vous ratez le plus (chaque erreur compte, chaque bonne réponse fait baisser le score), chacune avec **la question à se poser** (« Remplacez par *avait* »…). La liste sert de **grille de relecture personnelle** (copiable) et alimente une **séance ciblée** proposée dès qu'une règle est ratée deux fois.
 - **Exercices à volonté** : 7 générateurs construisent des phrases nouvelles à chaque séance (accord sujet-verbe, participe passé avec être et avec avoir, é/er/ez, accord de l'adjectif, vingt/cent/mille, homophones en contexte) : impossible d'apprendre les réponses par cœur. Une erreur sur un exercice généré revient en révision avec une **nouvelle** phrase sur la même règle.
 - **Textes à corriger** : 14 paragraphes réalistes (courriel, compte rendu, lettre de motivation, récit) avec 0 à 3 fautes cachées.
+- **Dictées longues** : 10 textes de trois phrases, à écouter en entier ou phrase par phrase (accords audibles ou déductibles du sens : aucun piège invérifiable à l'oreille).
 - XP, série de jours consécutifs, étoiles par leçon, 6 niveaux de « Curieux » à « Héros de la plume ».
+- **Sauvegarde** : un code à copier (profil) restaure toute la progression sur un autre téléphone ou après une réinstallation, sans compte ni serveur.
 
 ### 5. Outils de rédaction
 
@@ -68,9 +70,14 @@ L'application ne vous laisse jamais sans suite :
   - **en ligne**, analyse grammaticale complète par [LanguageTool](https://languagetool.org) (accords, conjugaison, homophones, ponctuation) avec plusieurs corrections proposées quand le choix dépend du sens ;
   - **hors ligne** (ou si le service ne répond pas), règles intégrées : accents oubliés, homophones évidents, `ils est`, `il a manger`, `il faut mangé`, pléonasmes, `pallier à`, `quelque soit`, espaces avant `? ! : ;`, majuscules, mots répétés…
   - l'analyse en ligne se désactive d'un geste (dans l'assistant ou le profil) pour un texte confidentiel : **le texte est alors envoyé aux serveurs de LanguageTool**, sinon il ne quitte pas le téléphone.
-- **Relecture guidée** : 14 passes (a/à, homophones, é/er/ez, participes, accords, sujet-verbe, terminaisons, -ant, négation, mots confondus, mots longs, ponctuation, lecture à rebours). À chaque passe, les mots à vérifier sont **surlignés** dans le texte, modifiable sur place, avec la question à se poser ; **vos pièges passent en premier**.
+- **Relecture guidée** : 15 passes (a/à, homophones, é/er/ez, participes, accords, sujet-verbe, terminaisons, -ant, négation, mots confondus, mots longs, ponctuation, majuscules / sigles / nombres, lecture à rebours). À chaque passe, les mots à vérifier sont **surlignés** dans le texte, modifiable sur place, avec la question à se poser ; **vos pièges passent en premier**.
 - **Aide-mémoire** : toutes les règles du parcours, avec recherche insensible aux accents.
-- **Conjugueur** : verbes réguliers en -er et -ir (type *finir*) et 12 verbes irréguliers courants, à 7 temps/modes.
+- **Conjugueur** (7 temps et modes) : verbes en -er, y compris ceux qui changent de radical (*j'appelle, j'achète, je lève, je cède, je nettoie*) ; verbes en -ir du type *finir* ; 55 verbes irréguliers et leurs familles (*prendre → comprendre, venir → devenir, écrire → décrire, ouvrir → découvrir*…) ; modèles *vendre, craindre, conduire, connaître* ; verbes pronominaux (*se lever, s'asseoir*). Chaque verbe à particularité est accompagné d'une remarque (accord avec être, graphie admise depuis 1990…). Un verbe trop particulier est refusé plutôt que mal conjugué.
+
+### 6. Confort et accessibilité
+
+- **Taille du texte** (100 à 150 %, en plus du réglage du téléphone) et **lecture facilitée** (lettres, mots et lignes plus espacés, utile en cas de dyslexie ou de fatigue visuelle), dans le profil.
+- **Graphies rectifiées de 1990 acceptées** dans les réponses écrites (saisie, dictée, copie) : *connaitre, évènement, il cèdera, vingt-et-un, weekend*… L'application rappelle alors l'orthographe traditionnelle, qu'elle enseigne. Le circonflexe reste exigé quand il distingue deux mots (*dû, sûr, mûr, jeûne*) ou marque une terminaison (*qu'il fût*).
 
 > ⚠️ Aucun correcteur ne voit tout : LanguageTool manque certaines fautes et en signale parfois à tort (noms propres, phrases complexes). L'application marque « à vérifier » les corrections ambiguës et n'applique automatiquement (« Tout corriger ») que celles qui n'ont qu'une seule proposition, hors orthographe et style. La relecture guidée reste la méthode pour viser le zéro faute.
 >
@@ -95,7 +102,7 @@ flutter analyze
 flutter test
 ```
 
-Les tests couvrent la cohérence de **chaque exercice** (index, trous, paires, fautes à repérer…) et de centaines d'exercices générés, la révision espacée, « Mes pièges », la relecture guidée, le correcteur en ligne (réponse réelle de LanguageTool enregistrée dans `test/fixtures/`, erreurs réseau, découpage des longs textes), les réglages et le rappel, le diagnostic, l'examen blanc, le défi du jour, les recommandations, le rattrapage, le correcteur hors ligne, le conjugueur et les écrans principaux.
+Les tests couvrent la cohérence de **chaque exercice** (index, trous, paires, fautes à repérer…) et de centaines d'exercices générés, la révision espacée, « Mes pièges », la relecture guidée, le correcteur en ligne (réponse réelle de LanguageTool enregistrée dans `test/fixtures/`, erreurs réseau, découpage des longs textes), les réglages et le rappel, le diagnostic, l'examen blanc, le défi du jour, les recommandations, le rattrapage, le correcteur hors ligne, les graphies rectifiées, le conjugueur (180 vérifications de formes de référence), la sauvegarde par code, les réglages d'affichage et les écrans principaux.
 
 ### Dictée (synthèse vocale)
 
@@ -113,16 +120,17 @@ lib/
     bank.dart               banque : phrases et textes « 0 à 3 fautes », dictées, copies
     reflexes.dart           la question à se poser, pour chaque leçon (« Mes pièges »)
   services/
-    progress.dart           XP, série, Leitner, persistance (shared_preferences)
+    progress.dart           XP, série, Leitner, persistance (shared_preferences), code de sauvegarde
     coach.dart              recommandations et plan du jour
     practice.dart           diagnostic, examen blanc, défi du jour
     text_checker.dart       assistant de relecture (règles intégrées)
     online_checker.dart     analyse en ligne (LanguageTool), fusion avec les règles
     proofreading.dart       passes de la relecture guidée
+    rectifications.dart     graphies rectifiées de 1990 acceptées dans les réponses
     traps.dart              « Mes pièges » et séance ciblée
     generators.dart         exercices générés
     items.dart              retrouver un exercice à partir de sa clé
-    settings.dart           réglages (analyse en ligne, rappel)
+    settings.dart           réglages (analyse en ligne, rappel, taille du texte, lecture facilitée)
     reminders.dart          rappel quotidien (notifications locales)
     conjugator.dart         conjugueur hors ligne
     speech.dart             lecture à voix haute
@@ -152,17 +160,20 @@ typed('Nous (manger) ___ ensemble.', ['mangeons'], 'Verbe en -ger : on garde le 
 - **Cours avant exercices, correction expliquée, rattrapage** : se tromper sans avoir vu la règle apprend peu.
 - **Dictées courtes et fréquentes, copie** : recommandations des programmes officiels 2025.
 - **Répétition espacée (Leitner)** : simple et robuste. FSRS annonce 20 à 30 % de révisions en moins, mais sans comparaison fiable avec Leitner : à reconsidérer plus tard.
-- **Orthographe traditionnelle** (les rectifications de 1990 sont admises, mais la graphie traditionnelle reste la plus courante).
+- **Orthographe traditionnelle enseignée, rectifications de 1990 acceptées** : la graphie traditionnelle reste la plus courante, mais les deux sont correctes ; refuser *connaitre* serait compter une faute qui n'en est pas une. Une variante n'est acceptée que si elle est certaine.
 - **Analyse grammaticale en ligne plutôt qu'embarquée** : Grammalecte est sous GPL v3 et LanguageTool est un outil Java, difficiles à embarquer dans une application mobile ; l'application interroge donc l'API de LanguageTool quand une connexion est disponible et garde ses règles maison hors ligne.
 - **Transfert vers ses propres textes** : savoir une règle dans un exercice ne suffit pas ; « Mes pièges » et la relecture guidée relient l'entraînement à la relecture de vrais textes.
 
 ## Feuille de route
 
-- [ ] Plus de verbes irréguliers et verbes en -re dans le conjugueur
-- [ ] Modules : sigles et abréviations professionnelles, noms propres
-- [ ] Export / import de la progression
-- [ ] Accessibilité : taille de texte réglable, police adaptée à la dyslexie
-- [ ] Accepter les graphies rectifiées de 1990 dans les réponses à saisir
+- [x] Plus de verbes irréguliers et verbes en -re dans le conjugueur
+- [x] Leçons : sigles et abréviations, majuscules et noms propres
+- [x] Sauvegarde et restauration de la progression (code à copier)
+- [x] Accessibilité : taille de texte réglable, lecture facilitée (espacements)
+- [x] Accepter les graphies rectifiées de 1990 dans les réponses à saisir
+- [x] Dictées longues, phrase par phrase
+- [ ] Police spécifique dyslexie (à évaluer : les études ne montrent pas d'effet net, d'où le choix des espacements)
+- [ ] Synchronisation automatique entre appareils (nécessiterait un compte et un serveur)
 - [ ] Relecture du contenu par un enseignant de français
 
 ## Licence

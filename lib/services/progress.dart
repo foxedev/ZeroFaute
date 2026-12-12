@@ -99,28 +99,7 @@ class ProgressStore extends ChangeNotifier {
     final raw = _prefs!.getString(_key);
     if (raw == null) return;
     try {
-      final j = jsonDecode(raw) as Map<String, dynamic>;
-      xp = j['xp'] as int? ?? 0;
-      streak = j['streak'] as int? ?? 0;
-      lastDay = j['lastDay'] as String?;
-      answered = j['answered'] as int? ?? 0;
-      correct = j['correct'] as int? ?? 0;
-      mastered = j['mastered'] as int? ?? 0;
-      diagnostic = (j['diagnostic'] as Map<String, dynamic>?)?.map((k, v) => MapEntry(k, v as int));
-      examBest = j['examBest'] as int?;
-      lastExamDay = j['lastExamDay'] as String?;
-      lastChallengeDay = j['lastChallengeDay'] as String?;
-      lastTrapsDay = j['lastTrapsDay'] as String?;
-      trapScores
-        ..clear()
-        ..addAll((j['traps'] as Map<String, dynamic>? ?? {}).map((k, v) => MapEntry(k, (v as num).toDouble())));
-      lessonBest
-        ..clear()
-        ..addAll((j['best'] as Map<String, dynamic>? ?? {}).map((k, v) => MapEntry(k, v as int)));
-      mistakes
-        ..clear()
-        ..addAll((j['mistakes'] as Map<String, dynamic>? ?? {})
-            .map((k, v) => MapEntry(k, LeitnerEntry.fromJson(v as Map<String, dynamic>))));
+      _apply(jsonDecode(raw) as Map<String, dynamic>);
     } catch (_) {
       // Données corrompues : on repart de zéro plutôt que de planter.
     }
@@ -129,9 +108,10 @@ class ProgressStore extends ChangeNotifier {
 
   Future<void> _save() async {
     _prefs ??= await SharedPreferences.getInstance();
-    await _prefs!.setString(
-      _key,
-      jsonEncode({
+    await _prefs!.setString(_key, jsonEncode(_toJson()));
+  }
+
+  Map<String, dynamic> _toJson() => {
         'xp': xp,
         'streak': streak,
         'lastDay': lastDay,
@@ -146,8 +126,76 @@ class ProgressStore extends ChangeNotifier {
         'traps': trapScores,
         'best': lessonBest,
         'mistakes': mistakes.map((k, v) => MapEntry(k, v.toJson())),
-      }),
+      };
+
+  /// Remplace la progression par [j] ; lève une exception si [j] est invalide
+  /// (dans ce cas, rien n'est modifié).
+  void _apply(Map<String, dynamic> j) {
+    final newDiagnostic = (j['diagnostic'] as Map<String, dynamic>?)?.map((k, v) => MapEntry(k, v as int));
+    final newTraps = (j['traps'] as Map<String, dynamic>? ?? {}).map((k, v) => MapEntry(k, (v as num).toDouble()));
+    final newBest = (j['best'] as Map<String, dynamic>? ?? {}).map((k, v) => MapEntry(k, v as int));
+    final newMistakes = (j['mistakes'] as Map<String, dynamic>? ?? {})
+        .map((k, v) => MapEntry(k, LeitnerEntry.fromJson(v as Map<String, dynamic>)));
+    final values = (
+      xp: j['xp'] as int? ?? 0,
+      streak: j['streak'] as int? ?? 0,
+      lastDay: j['lastDay'] as String?,
+      answered: j['answered'] as int? ?? 0,
+      correct: j['correct'] as int? ?? 0,
+      mastered: j['mastered'] as int? ?? 0,
+      examBest: j['examBest'] as int?,
+      lastExamDay: j['lastExamDay'] as String?,
+      lastChallengeDay: j['lastChallengeDay'] as String?,
+      lastTrapsDay: j['lastTrapsDay'] as String?,
     );
+    xp = values.xp;
+    streak = values.streak;
+    lastDay = values.lastDay;
+    answered = values.answered;
+    correct = values.correct;
+    mastered = values.mastered;
+    diagnostic = newDiagnostic;
+    examBest = values.examBest;
+    lastExamDay = values.lastExamDay;
+    lastChallengeDay = values.lastChallengeDay;
+    lastTrapsDay = values.lastTrapsDay;
+    trapScores
+      ..clear()
+      ..addAll(newTraps);
+    lessonBest
+      ..clear()
+      ..addAll(newBest);
+    mistakes
+      ..clear()
+      ..addAll(newMistakes);
+  }
+
+  /// Préfixe des codes de sauvegarde (version du format).
+  static const backupPrefix = 'ZF1-';
+
+  /// Code de sauvegarde de toute la progression, à copier puis à coller
+  /// dans l'application sur un autre appareil (ou après une réinstallation).
+  String exportCode() => '$backupPrefix${base64Url.encode(utf8.encode(jsonEncode(_toJson())))}';
+
+  /// Restaure une progression depuis un code de sauvegarde. Renvoie faux si
+  /// le code est invalide ; la progression actuelle n'est alors pas modifiée.
+  Future<bool> importCode(String code) async {
+    final clean = code.replaceAll(RegExp(r'\s'), '');
+    if (!clean.startsWith(backupPrefix)) return false;
+    Map<String, dynamic> j;
+    try {
+      final payload = base64Url.normalize(clean.substring(backupPrefix.length));
+      final decoded = jsonDecode(utf8.decode(base64Url.decode(payload)));
+      if (decoded is! Map<String, dynamic> || decoded['xp'] is! int) return false;
+      j = decoded;
+      ProgressStore()._apply(j); // Validation sur une copie jetable.
+    } catch (_) {
+      return false;
+    }
+    _apply(j);
+    notifyListeners();
+    await _save();
+    return true;
   }
 
   HeroLevel get level => levelFor(xp);

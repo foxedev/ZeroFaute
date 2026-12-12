@@ -266,4 +266,51 @@ void main() {
     expect(store.examBest, 500);
     expect(store.lastExamDay, isNotNull);
   });
+
+  group('saisie avec graphies rectifiées et dictées longues', () {
+    testWidgets('graphie rectifiée acceptée, orthographe traditionnelle rappelée', (tester) async {
+      bool? result;
+      await pumpExercise(tester, Exercise.typed('Il ___ la réponse.', ['connaît'], 'Accent circonflexe.'), (r) => result = r);
+      await tester.enterText(find.byType(TextField), 'connait');
+      await tester.pump();
+      await tester.tap(find.text('Vérifier'));
+      await tester.pump();
+      expect(find.text('Bravo !'), findsOneWidget);
+      expect(find.textContaining('Graphie rectifiée (1990) acceptée'), findsOneWidget);
+      expect(find.text('connaît'), findsOneWidget);
+      await tester.tap(find.text('Continuer'));
+      expect(result, isTrue);
+    });
+
+    testWidgets('dictée longue : écoute phrase par phrase et correction alignée', (tester) async {
+      tester.view.physicalSize = const Size(900, 2400);
+      tester.view.devicePixelRatio = 1;
+      addTearDown(tester.view.reset);
+      final e = Exercise.dictation('Il pleut. Nous restons à la maison. Demain, nous sortirons.', 'x', long: true);
+      await pumpExercise(tester, e, (_) {});
+      await tester.pump();
+      expect(find.text('Tout écouter'), findsOneWidget);
+      for (final p in ['Phrase 1', 'Phrase 2', 'Phrase 3']) {
+        expect(find.text(p), findsOneWidget);
+      }
+      // Un mot oublié (« la ») : seule la suite n'est pas décalée.
+      await tester.enterText(find.byType(TextField), 'Il pleut. Nous restons à maison. Demain, nous sortirons.');
+      await tester.pump();
+      await tester.tap(find.text('Vérifier'));
+      await tester.pump();
+      expect(find.text('Pas tout à fait'), findsOneWidget);
+      Color colorOf(String word) => tester.widget<Text>(find.text(word).last).style!.color!;
+      expect(colorOf('la'), isNot(colorOf('maison.')));
+      expect(colorOf('sortirons.'), colorOf('maison.'));
+    });
+  });
+
+  test('alignement des mots d\'une dictée', () {
+    List<bool> align(String a, String b) => alignedMatches(a.split(' '), b.split(' '));
+    expect(align('a b c d', 'a b c d'), [true, true, true, true]);
+    expect(align('a b c d', 'a c d'), [true, false, true, true]);
+    expect(align('a b c d', 'a x b c d'), [true, true, true, true]);
+    expect(align('a b c', ''), [false, false, false]);
+    expect(align('Il connaît la forêt.', 'Il connait la foret.'), [true, true, true, false]);
+  });
 }

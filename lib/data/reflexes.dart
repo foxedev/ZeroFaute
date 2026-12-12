@@ -32,6 +32,8 @@ const Map<String, String> reflexes = {
   'm9l1': 'Une virgule avant mais et car ; jamais de virgule entre le sujet et son verbe.',
   'm9l2': 'Espace avant ; : ! ? et à l\'intérieur des guillemets « » ; majuscule en début de phrase et aux noms propres seulement.',
   'm9l3': 'Verbe + pronom inversé → trait d\'union (pouvez-vous) ; voyelle contre voyelle → -t- (a-t-il, va-t-elle).',
+  'm9l4': 'Majuscule = nom propre précis (la Loire, l\'État, Noël) ; le nom commun qui l\'accompagne reste en minuscule (l\'océan Atlantique) ; majuscules accentuées (À, É).',
+  'm9l5': 'Sigle en capitales sans points (SNCF) ; point d\'abréviation seulement si la fin du mot est coupée (M., mais Mme, Dr) ; espace avant le symbole (25 %, 12 €, 9 h 30).',
   'm10l1': 'prêt (préparé) ou près (proche) ? plutôt (de préférence) ou plus tôt (le contraire de plus tard) ? quoique (bien que) ou quoi que (quelle que soit la chose) ?',
   'm10l2': 'Chaque mot apporte-t-il une information ? Supprimez les répétitions (monter en haut, voire même) ; on « pallie » un problème, sans « à ».',
   'm10l3': 'À l\'écrit, la négation a deux mots : ne… pas. Après « on », pensez au n\' : on n\'a pas (comme « il n\'a pas »).',

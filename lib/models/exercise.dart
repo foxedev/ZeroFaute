@@ -1,3 +1,5 @@
+import '../services/rectifications.dart';
+
 /// Les 8 types d'exercices proposés par l'application.
 enum ExerciseType {
   qcm('QCM'),
@@ -13,6 +15,18 @@ enum ExerciseType {
 
   const ExerciseType(this.label);
   final String label;
+}
+
+/// Résultat de la comparaison d'une réponse écrite.
+enum AnswerMatch {
+  /// Exactement la réponse attendue.
+  exact,
+
+  /// La réponse attendue, écrite avec une ou des graphies rectifiées (1990).
+  rectified,
+
+  /// Une autre réponse.
+  wrong,
 }
 
 /// Normalise un texte pour comparer une réponse saisie.
@@ -157,9 +171,12 @@ class Exercise {
       explanation: why);
 
   /// Dictée : la phrase est lue à voix haute, il faut l'écrire sans faute.
-  factory Exercise.dictation(String text, String why) => Exercise._(
+  /// [long] : texte de plusieurs phrases, écouté phrase par phrase.
+  factory Exercise.dictation(String text, String why, {bool long = false}) => Exercise._(
       type: ExerciseType.dictation,
-      prompt: 'Écoutez la phrase puis écrivez-la sans faute.',
+      prompt: long
+          ? 'Écoutez le texte phrase par phrase, puis écrivez-le sans faute.'
+          : 'Écoutez la phrase puis écrivez-la sans faute.',
       answers: [text],
       explanation: why);
 
@@ -187,8 +204,16 @@ class Exercise {
   }
 
   /// Vérifie une saisie texte (types [typed], [dictation] et [copy]).
-  bool checkText(String input) {
+  /// Les graphies rectifiées de 1990 sont acceptées.
+  bool checkText(String input) => matchText(input) != AnswerMatch.wrong;
+
+  /// Compare une saisie texte aux réponses attendues.
+  AnswerMatch matchText(String input) {
     final n = normalizeAnswer(input);
-    return answers.any((a) => normalizeAnswer(a) == n);
+    if (answers.any((a) => normalizeAnswer(a) == n)) return AnswerMatch.exact;
+    if (answers.any((a) => isRectifiedSpelling(normalizeAnswer(a), n))) {
+      return AnswerMatch.rectified;
+    }
+    return AnswerMatch.wrong;
   }
 }

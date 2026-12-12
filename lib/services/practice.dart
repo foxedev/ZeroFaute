@@ -76,6 +76,13 @@ List<SessionItem> buildLongTexts({int count = 4, Random? rng}) {
   return [for (final i in longs.take(count)) SessionItem(_bankKey(i), bankAll[i])];
 }
 
+/// Dictées longues : trois textes au hasard.
+List<SessionItem> buildLongDictations({int count = 3, Random? rng}) {
+  final r = rng ?? Random();
+  final all = List.generate(bankLongDictations.length, (i) => bankLongDictationStart + i)..shuffle(r);
+  return [for (final i in all.take(count)) SessionItem(_bankKey(i), bankAll[i])];
+}
+
 /// Score indicatif sur 1000.
 int examScore(int good, int total) => total == 0 ? 0 : (good * 1000 / total).round();
 

@@ -122,9 +122,72 @@ final List<Exercise> bankLongTexts = [
       '« Il faut que » + subjonctif : que nous prenions ; « les délais sont » (« étaient »).'),
 ];
 
+/// Dictées longues (trois phrases), écoutées phrase par phrase.
+/// Chaque accord est audible ou déductible du sens : pas de piège invérifiable à l'oreille.
+final List<Exercise> bankLongDictations = [
+  Exercise.dictation(
+      'Hier soir, les voisins que nous avions invités sont arrivés en retard. Ils s\'étaient trompés de rue et avaient dû faire demi-tour. '
+          'Nous les avons accueillis avec plaisir, et la soirée s\'est prolongée jusqu\'à minuit.',
+      'invités (COD « que » placé avant) ; sont arrivés ; s\'étaient trompés ; dû (accent circonflexe) ; demi-tour ; '
+          'les avons accueillis (COD « les » placé avant) ; s\'est prolongée ; jusqu\'à.',
+      long: true),
+  Exercise.dictation(
+      'Quand j\'ai reçu ta lettre, j\'ai tout de suite compris que quelque chose n\'allait pas. '
+          'Tu nous avais pourtant promis de nous appeler dès ton arrivée. Ton frère s\'est inquiété toute la journée, puis ta sœur l\'a rassuré.',
+      'Quand (moment) ; reçu (cédille) ; tout de suite ; quelque chose ; promis (COD « de nous appeler » placé après : invariable) ; '
+          'dès (accent grave) ; l\'a rassuré (COD « l\' » = ton frère, placé avant).',
+      long: true),
+  Exercise.dictation(
+      'Les feuilles mortes recouvraient le chemin, et le vent les faisait tourbillonner. '
+          'Les promeneurs, emmitouflés dans leurs manteaux, marchaient lentement. Quelques enfants couraient en riant derrière un ballon.',
+      'recouvraient (imparfait, sujet pluriel) ; les faisait tourbillonner ; emmitouflés (deux m, un f ; accord avec « promeneurs ») ; '
+          'quelques enfants ; couraient (un seul r à l\'imparfait).',
+      long: true),
+  Exercise.dictation(
+      'Il faut que vous preniez le temps de relire chaque phrase avant d\'envoyer un courriel. '
+          'Une seule faute peut donner une mauvaise image de votre travail. C\'est pourquoi les professionnels se relisent toujours deux fois.',
+      'Il faut que + subjonctif (preniez) ; chaque + singulier ; d\'envoyer (infinitif après une préposition) ; peut ; c\'est pourquoi ; se relisent.',
+      long: true),
+  Exercise.dictation(
+      'Ces dernières années, la ville a beaucoup changé. On a construit de nouveaux immeubles, et l\'ancienne usine a été transformée en salle de concert. '
+          'Certains habitants regrettent pourtant l\'époque où tout le monde se connaissait.',
+      'Ces (démonstratif) ; a changé ; on a construit ; nouveaux immeubles ; a été transformée (accord avec « usine ») ; '
+          'où (accent grave : relatif de temps) ; tout le monde + singulier.',
+      long: true),
+  Exercise.dictation(
+      'Les résultats que nous avons obtenus ce trimestre sont encourageants. Nos ventes ont nettement augmenté, et les nouveaux clients se sont montrés satisfaits. '
+          'Nous vous remercions de la confiance que vous nous avez accordée.',
+      'obtenus (COD « que » = les résultats, placé avant) ; encourageants ; ont augmenté ; se sont montrés satisfaits ; '
+          'accordée (COD « que » = la confiance, placé avant).',
+      long: true),
+  Exercise.dictation(
+      'Si les participants avaient su que la réunion serait annulée, ils seraient restés chez eux. Personne ne les avait prévenus. '
+          'La prochaine fois, ils consulteront le site avant de partir.',
+      'Si + plus-que-parfait, puis conditionnel passé (seraient restés) ; serait annulée ; les avait prévenus (COD « les » placé avant) ; '
+          'consulteront (futur).',
+      long: true),
+  Exercise.dictation(
+      'Ma grand-mère m\'a appris à faire des confitures. Chaque été, nous cueillions les fruits du jardin, puis nous les faisions cuire longtemps. '
+          'Ces moments passés ensemble sont restés gravés dans ma mémoire.',
+      'grand-mère ; m\'a appris (COD « à faire » placé après : invariable) ; chaque été ; cueillions (imparfait : nous cueill-ions) ; '
+          'les faisions cuire ; passés, restés, gravés (accord avec « moments »).',
+      long: true),
+  Exercise.dictation(
+      'Avant de signer le contrat, lisez attentivement toutes les conditions. Si certains points vous paraissent flous, '
+          'n\'hésitez pas à nous poser vos questions. Nous y répondrons dans les plus brefs délais.',
+      'attentivement ; toutes les conditions ; paraissent (accent circonflexe seulement devant t) ; flous (accord avec « points ») ; '
+          'n\'hésitez pas ; y répondrons ; brefs délais.',
+      long: true),
+  Exercise.dictation(
+      'Quelle que soit la météo, la course aura lieu dimanche. Les coureurs devront se présenter en début de matinée, '
+          'munis d\'une pièce d\'identité. Ceux qui arriveront en retard ne pourront pas prendre le départ.',
+      'Quelle que (en deux mots, accordé avec « météo ») ; aura lieu ; munis (accord avec « coureurs ») ; ceux qui ; arriveront, pourront (futur).',
+      long: true),
+];
+
 /// Toute la banque, dans un ordre stable (les clés « bank#i » en dépendent : ne pas réordonner,
 /// ajouter à la fin uniquement).
-final List<Exercise> bankAll = [...bankSpots, ...bankDictations, ...bankCopies, ...bankLongTexts];
+final List<Exercise> bankAll = [...bankSpots, ...bankDictations, ...bankCopies, ...bankLongTexts, ...bankLongDictations];
 
 final Lesson bankLesson = Lesson(
   id: 'bank',
@@ -146,3 +209,4 @@ int get bankSpotCount => bankSpots.length;
 int get bankDictationStart => bankSpots.length;
 int get bankCopyStart => bankSpots.length + bankDictations.length;
 int get bankLongTextStart => bankCopyStart + bankCopies.length;
+int get bankLongDictationStart => bankLongTextStart + bankLongTexts.length;

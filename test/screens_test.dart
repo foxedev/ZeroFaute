@@ -219,6 +219,42 @@ void main() {
     });
   });
 
+  testWidgets('taille du texte et lecture facilitée s\'appliquent à toute l\'application', (tester) async {
+    final settings = AppSettings(reminders: const NoopReminders());
+    await tester.pumpWidget(ZeroFauteApp(store: ProgressStore(), settings: settings));
+    await tester.pumpAndSettle();
+    BuildContext ctx() => tester.element(find.byType(NavigationBar));
+    expect(MediaQuery.textScalerOf(ctx()).scale(10), 10);
+    expect(Theme.of(ctx()).textTheme.bodyMedium!.letterSpacing, isNot(easyLetterSpacing));
+
+    await settings.setTextScale(1.3);
+    await settings.setEasyReading(true);
+    await tester.pumpAndSettle();
+    expect(MediaQuery.textScalerOf(ctx()).scale(10), closeTo(13, 0.001));
+    final body = Theme.of(ctx()).textTheme.bodyMedium!;
+    expect(body.letterSpacing, easyLetterSpacing);
+    expect(body.wordSpacing, easyWordSpacing);
+    expect(body.height, easyLineHeight);
+  });
+
+  testWidgets('restaurer une sauvegarde depuis le profil', (tester) async {
+    final source = ProgressStore();
+    await source.finishSession(lessonId: 'm1l1', total: 10, good: 10, now: DateTime(2026, 3, 1));
+    final code = source.exportCode();
+    final store = ProgressStore();
+    await tester.pumpWidget(wrap(const Scaffold(body: ProfileScreen()), store: store));
+    await tester.scrollUntilVisible(find.text('Restaurer une sauvegarde'), 200);
+    await tester.ensureVisible(find.text('Restaurer une sauvegarde'));
+    await tester.pumpAndSettle();
+    await tester.tap(find.text('Restaurer une sauvegarde'));
+    await tester.pumpAndSettle();
+    await tester.enterText(find.descendant(of: find.byType(AlertDialog), matching: find.byType(TextField)), code);
+    await tester.tap(find.text('Restaurer'));
+    await tester.pumpAndSettle();
+    expect(store.xp, 120);
+    expect(find.textContaining('Progression restaurée : 120 XP'), findsOneWidget);
+  });
+
   testWidgets('les nouveaux outils sont accessibles depuis l\'onglet Outils', (tester) async {
     await tester.pumpWidget(ZeroFauteApp(store: ProgressStore(), settings: AppSettings(reminders: const NoopReminders())));
     await tester.pumpAndSettle();

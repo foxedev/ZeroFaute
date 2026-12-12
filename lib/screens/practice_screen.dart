@@ -4,7 +4,7 @@ import '../services/generators.dart';
 import 'launcher.dart';
 
 /// Exercices à volonté : des phrases générées qui changent à chaque séance,
-/// et des textes longs à corriger.
+/// des textes longs à corriger et des dictées longues.
 class PracticeScreen extends StatelessWidget {
   const PracticeScreen({super.key});
 
@@ -35,6 +35,15 @@ class PracticeScreen extends StatelessWidget {
               subtitle: const Text('Courriels, comptes rendus, récits : 0 à 3 fautes cachées dans un paragraphe.'),
               trailing: const Icon(Icons.chevron_right),
               onTap: () => startLongTexts(context),
+            ),
+          ),
+          Card(
+            child: ListTile(
+              leading: const Icon(Icons.hearing),
+              title: const Text('Dictées longues'),
+              subtitle: const Text('Trois textes de trois phrases, à écouter phrase par phrase : le meilleur test de vos automatismes.'),
+              trailing: const Icon(Icons.chevron_right),
+              onTap: () => startLongDictations(context),
             ),
           ),
           const SizedBox(height: 8),

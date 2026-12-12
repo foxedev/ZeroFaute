@@ -69,6 +69,12 @@ void startLongTexts(BuildContext context, {bool replace = false}) => _go(
       replace,
     );
 
+void startLongDictations(BuildContext context, {bool replace = false}) => _go(
+      context,
+      SessionScreen(title: 'Dictées longues', items: buildLongDictations(), mode: SessionMode.practice),
+      replace,
+    );
+
 /// Ouvre l'écran correspondant à une recommandation.
 void openRecommendation(BuildContext context, Recommendation r, {bool replace = false}) {
   switch (r.kind) {

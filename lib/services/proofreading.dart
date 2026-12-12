@@ -11,6 +11,7 @@ class ProofPass {
     required this.reflex,
     this.pattern,
     this.lessons = const {},
+    this.caseSensitive = false,
   });
   final String id;
   final String title;
@@ -24,7 +25,10 @@ class ProofPass {
   /// Leçons du parcours liées à cette passe.
   final Set<String> lessons;
 
-  RegExp? get regex => pattern == null ? null : RegExp(pattern!, unicode: true, caseSensitive: false);
+  /// Vrai si le motif distingue majuscules et minuscules.
+  final bool caseSensitive;
+
+  RegExp? get regex => pattern == null ? null : RegExp(pattern!, unicode: true, caseSensitive: caseSensitive);
 
   /// Zones (début, fin) à surligner dans [text].
   List<(int, int)> highlights(String text) {
@@ -127,6 +131,15 @@ const List<ProofPass> proofPasses = [
     reflex: 'Espace avant ; : ! ? ; majuscule après un point ; virgule avant mais et car ; jamais de virgule entre le sujet et le verbe.',
     pattern: '[,;:!?«»…]|(?<=[.!?…]\\s{1,3})\\p{L}',
     lessons: {'m9l1', 'm9l2', 'm9l3'},
+  ),
+  ProofPass(
+    id: 'majuscules',
+    title: 'Majuscules, sigles et nombres',
+    reflex: 'Chaque majuscule est-elle justifiée (début de phrase, nom propre, sigle) ? Jours, mois, langues : minuscule. '
+        'Sigles sans points (SNCF), M. mais Mme, espace avant le symbole (25 %, 12 €, 9 h 30), 2e et non 2ème.',
+    pattern: '\\p{Lu}[\\p{L}\\p{N}\'’-]*|\\p{N}+(?:[\u00A0\u202F ]\\p{N}{3})*(?:[,.]\\p{N}+)?(?:ème|eme|er|re|e)?|$_b0(?:n°|etc\\.*|cf\\.)',
+    lessons: {'m9l4', 'm9l5'},
+    caseSensitive: true,
   ),
   ProofPass(
     id: 'rebours',

@@ -29,6 +29,15 @@ class AppSettings extends ChangeNotifier {
   int reminderHour = 19;
   int reminderMinute = 0;
 
+  /// Tailles de texte proposées (multiplient le réglage du téléphone).
+  static const List<double> textScales = [1.0, 1.15, 1.3, 1.5];
+
+  /// Taille du texte choisie dans l'application.
+  double textScale = 1.0;
+
+  /// Lecture facilitée : lettres, mots et lignes plus espacés.
+  bool easyReading = false;
+
   Future<void> load() async {
     _prefs ??= await SharedPreferences.getInstance();
     final raw = _prefs!.getString(_key);
@@ -39,6 +48,9 @@ class AppSettings extends ChangeNotifier {
       reminderOn = j['reminder'] as bool? ?? false;
       reminderHour = j['hour'] as int? ?? 19;
       reminderMinute = j['minute'] as int? ?? 0;
+      final scale = (j['scale'] as num?)?.toDouble() ?? 1.0;
+      textScale = textScales.contains(scale) ? scale : 1.0;
+      easyReading = j['easy'] as bool? ?? false;
     } catch (_) {
       // Réglages illisibles : valeurs par défaut.
     }
@@ -49,8 +61,28 @@ class AppSettings extends ChangeNotifier {
     _prefs ??= await SharedPreferences.getInstance();
     await _prefs!.setString(
       _key,
-      jsonEncode({'online': onlineCheck, 'reminder': reminderOn, 'hour': reminderHour, 'minute': reminderMinute}),
+      jsonEncode({
+        'online': onlineCheck,
+        'reminder': reminderOn,
+        'hour': reminderHour,
+        'minute': reminderMinute,
+        'scale': textScale,
+        'easy': easyReading,
+      }),
     );
+  }
+
+  Future<void> setTextScale(double value) async {
+    if (!textScales.contains(value)) return;
+    textScale = value;
+    notifyListeners();
+    await _save();
+  }
+
+  Future<void> setEasyReading(bool value) async {
+    easyReading = value;
+    notifyListeners();
+    await _save();
   }
 
   Future<void> setOnlineCheck(bool value) async {

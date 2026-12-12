@@ -63,4 +63,18 @@ void main() {
     expect(await s.setReminder(true), isFalse);
     expect(s.reminderOn, isFalse);
   });
+
+  test('taille du texte et lecture facilitée enregistrées', () async {
+    final prefs = await SharedPreferences.getInstance();
+    final s = AppSettings(prefs: prefs);
+    expect(s.textScale, 1.0);
+    expect(s.easyReading, isFalse);
+    await s.setTextScale(1.3);
+    await s.setTextScale(7); // Valeur non proposée : ignorée.
+    await s.setEasyReading(true);
+    final reloaded = AppSettings(prefs: prefs);
+    await reloaded.load();
+    expect(reloaded.textScale, 1.3);
+    expect(reloaded.easyReading, isTrue);
+  });
 }

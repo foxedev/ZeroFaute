@@ -31,7 +31,9 @@ class _ConjugatorScreenState extends State<ConjugatorScreen> {
     setState(() {
       _table = t;
       _error = t == null
-          ? 'Verbe non pris en charge. Essayez un verbe en -er, un verbe en -ir comme « finir », ou : ${irregularVerbs.keys.join(', ')}.'
+          ? 'Verbe non reconnu ou trop particulier. Écrivez un verbe à l\'infinitif (« prendre », « se lever », « s\'asseoir »). '
+              'Sont pris en charge : les verbes en -er et en -ir (finir), ${irregularVerbs.length} verbes irréguliers et leurs familles '
+              '(comprendre, devenir, découvrir…), les verbes comme vendre, craindre, conduire et connaître.'
           : null;
     });
   }
@@ -60,7 +62,7 @@ class _ConjugatorScreenState extends State<ConjugatorScreen> {
           if (table != null) ...[
             Text(table.verb, style: Theme.of(context).textTheme.headlineMedium),
             if (table.warning != null)
-              Padding(padding: const EdgeInsets.only(top: 6), child: Text('⚠️ ${table.warning}')),
+              Padding(padding: const EdgeInsets.only(top: 6), child: Text('ℹ️ ${table.warning}')),
             const SizedBox(height: 8),
             for (final e in table.tenses.entries)
               Card(

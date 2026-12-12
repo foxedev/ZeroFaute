@@ -100,4 +100,27 @@ void main() {
       expect(buildDailyChallenge(DateTime(2026, 5, 11)).map((i) => i.key), isNot(a.map((i) => i.key)));
     });
   });
+
+  group('dictées longues', () {
+    test('plusieurs phrases, réponse exacte, ajoutées en fin de banque', () {
+      expect(bankLongDictations.length, greaterThanOrEqualTo(8));
+      expect(bankLongDictationStart + bankLongDictations.length, bankAll.length);
+      for (final e in bankLongDictations) {
+        expect(e.type, ExerciseType.dictation);
+        expect(RegExp(r'[.!?…]( |$)').allMatches(e.answers.first).length, greaterThanOrEqualTo(3), reason: e.answers.first);
+        expect(e.checkText(e.answers.first), isTrue);
+        expect(e.prompt, contains('phrase par phrase'));
+      }
+    });
+
+    test('séance de trois dictées longues, sans doublon', () {
+      final items = buildLongDictations();
+      expect(items.length, 3);
+      expect(items.map((i) => i.key).toSet().length, 3);
+      for (final i in items) {
+        expect(int.parse(i.key.split('#').last), greaterThanOrEqualTo(bankLongDictationStart));
+        expect(exerciseIndex[i.key]?.exercise, same(i.exercise));
+      }
+    });
+  });
 }

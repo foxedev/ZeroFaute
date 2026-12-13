@@ -5,15 +5,19 @@ import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 import 'package:zero_faute/data/bank.dart';
+import 'package:zero_faute/data/dictation_templates.dart';
 import 'package:zero_faute/data/dictations.dart';
 import 'package:zero_faute/main.dart';
 import 'package:zero_faute/models/dictation.dart';
+import 'package:zero_faute/models/dictation_template.dart';
 import 'package:zero_faute/models/exercise.dart';
 import 'package:zero_faute/screens/dictation_hub_screen.dart';
+import 'package:zero_faute/screens/dictation_stats_screen.dart';
 import 'package:zero_faute/screens/dictation_screen.dart';
 import 'package:zero_faute/services/coach.dart';
 import 'package:zero_faute/services/dictation.dart';
 import 'package:zero_faute/services/dictation_player.dart';
+import 'package:zero_faute/services/dictation_stats.dart';
 import 'package:zero_faute/services/items.dart';
 import 'package:zero_faute/services/progress.dart';
 import 'package:zero_faute/services/settings.dart';
@@ -329,6 +333,158 @@ void main() {
     });
   });
 
+
+  group('dictées générées', () {
+    test('plus de 1 000 variantes, toutes valides et différentes', () {
+      expect(generatedDictationCount, greaterThanOrEqualTo(1000));
+      final texts = <String>{};
+      for (final t in dictationTemplates) {
+        for (var v = 0; v < t.variantCount; v++) {
+          final d = t.build(v);
+          texts.add(d.text);
+          expect(d.id, t.variantId(v));
+          expect(d.level, t.level);
+          expect(RegExp(r'[\[\]{}@#|]').hasMatch(d.text), isFalse, reason: d.id);
+          expect(d.text.contains('  '), isFalse, reason: d.id);
+          expect(RegExp(r'\d').hasMatch(d.text), isFalse, reason: d.id);
+          expect(d.text[0], d.text[0].toUpperCase(), reason: d.id);
+          expect(RegExp(r'[.!?…]$').hasMatch(d.text), isTrue, reason: d.id);
+          final words = tokenizeDictation(d.text).map((x) => x.text).toSet();
+          for (final e in d.notes.entries) {
+            expect(words.contains(e.key), isTrue, reason: '${d.id} : « ${e.key} »');
+            expect(lessonById(e.value.lesson), isNotNull, reason: '${d.id} : ${e.value.lesson}');
+            expect(e.value.why.contains('{'), isFalse, reason: '${d.id} : ${e.value.why}');
+          }
+          expect(d.notes.length, greaterThanOrEqualTo(5), reason: d.id);
+        }
+      }
+      expect(texts.length, generatedDictationCount);
+      for (final l in dictationLevels) {
+        expect(templatesOfLevel(l.number), isNotEmpty, reason: 'niveau ${l.number}');
+      }
+      expect(dictationTemplates.map((t) => t.id).toSet().length, dictationTemplates.length);
+    });
+
+    test('les accords suivent le sujet et sont expliqués', () {
+      final t = templateById('vacances')!;
+      // Variante 0 : « le voisin » ; on cherche celle avec « mes cousines ».
+      final fem = [for (var v = 0; v < t.variantCount; v++) t.build(v)].firstWhere((d) => d.text.contains('mes cousines'));
+      final masc = t.build(0);
+      expect(masc.text, contains('le voisin est parti'));
+      expect(masc.noteFor('parti')!.why, contains('masculin singulier'));
+      expect(fem.text, anyOf(contains('mes cousines sont parties'), contains('mes cousines sont allées')));
+      final fautes = correctDictation(fem, fem.text.replaceFirst('sont parties', 'sont partis').replaceFirst('sont allées', 'sont allés'));
+      expect(fautes.fautes, 1);
+      expect(fautes.errors.single.lesson, 'm7l2');
+      expect(fautes.errors.single.explanation, contains('féminin pluriel'));
+    });
+
+    test('identifiants : retrouvés, et refusés s\'ils sont invalides', () {
+      final t = dictationTemplates.first;
+      expect(dictationById(t.variantId(5))!.text, t.build(5).text);
+      expect(dictationById('g:inconnu:1'), isNull);
+      expect(dictationById('g:${t.id}:${t.variantCount}'), isNull);
+      expect(dictationById('g:${t.id}:x'), isNull);
+      expect(templateOf(t.variantId(3)), same(t));
+      expect(templateOf('voisins'), isNull);
+    });
+
+    test('une variante ratée revient en révision', () {
+      final d = dictationTemplates.first.build(0);
+      final c = correctDictation(d, d.text.replaceFirst('attend', 'attends'));
+      final key = c.reviewKeys.single;
+      expect(itemForKey(key)!.exercise.answers.first, contains('attend'));
+      expect(labelForKey(key), contains(d.title));
+    });
+
+    test('une fois les textes rédigés faits, place aux variantes du même niveau', () async {
+      final s = ProgressStore();
+      for (final d in dictationsOfLevel(1)) {
+        await record(s, d.id, 3);
+      }
+      final next = nextDictation(s, rng: Random(3));
+      expect(next.id, startsWith(generatedPrefix));
+      expect(next.level, 1);
+      await record(s, next.id, 3);
+      final again = nextDictation(s, rng: Random(4));
+      expect(templateOf(again.id), isNot(same(templateOf(next.id))));
+    });
+  });
+
+  group('mes progrès', () {
+    Future<void> addAttempt(ProgressStore s, String id, int fautes, {Map<String, int> kinds = const {}, List<String> lessons = const []}) async {
+      final d = dictationById(id)!;
+      await s.recordDictation(
+        id: id,
+        dictationLevelOfText: d.level,
+        fautes: fautes,
+        words: 50,
+        passMark: passMarkFor(d.level),
+        struggle: struggleFautes,
+        passesToLevelUp: passesToLevelUp,
+        strugglesToLevelDown: strugglesToLevelDown,
+        startLevel: currentDictationLevel(s),
+        maxLevel: dictationLevels.length,
+        errorKinds: kinds,
+        errorLessons: lessons,
+      );
+    }
+
+    test('évolution, types de fautes et règles à revoir', () async {
+      final s = ProgressStore();
+      for (var i = 0; i < 5; i++) {
+        await addAttempt(s, 'marche', 4, kinds: {'agreement': 3, 'accent': 1}, lessons: ['m4l2', 'm4l2', 'm7l2', 'm1l1']);
+      }
+      for (var i = 0; i < 5; i++) {
+        await addAttempt(s, 'chat', i.isEven ? 1 : 0, kinds: i.isEven ? {'agreement': 1} : {}, lessons: i.isEven ? ['m4l2'] : []);
+      }
+      final st = DictationStats(s);
+      expect(st.total, 10);
+      expect(st.perfectCount, 2);
+      expect(st.recentRate(), closeTo(1.2, 0.001)); // 3 fautes sur 5 × 50 mots
+      expect(st.previousRate(), closeTo(8, 0.001));
+      expect(st.trendPercent(), -85);
+      final trends = st.kindTrends();
+      expect(trends.first.kind, DictationErrorKind.agreement);
+      expect(trends.first.before, 3);
+      expect(trends.first.now, closeTo(0.6, 0.001));
+      expect(st.topLessons().first.key, 'm4l2');
+      // Sauvegarde : le détail survit au code de sauvegarde.
+      final copy = ProgressStore();
+      expect(await copy.importCode(s.exportCode()), isTrue);
+      expect(copy.dictationHistory.first.kinds, {'agreement': 3, 'accent': 1});
+      expect(copy.dictationHistory.first.lessons['m4l2'], 2);
+    });
+
+    test('peu de dictées : pas encore d\'évolution', () async {
+      final s = ProgressStore();
+      await addAttempt(s, 'marche', 2, kinds: {'agreement': 2});
+      final st = DictationStats(s);
+      expect(st.trendPercent(), isNull);
+      expect(st.kindTrends(), isEmpty);
+      expect(st.kindTotals()[DictationErrorKind.agreement], 2);
+    });
+
+    testWidgets('écran des progrès', (tester) async {
+      tester.view.physicalSize = const Size(900, 3000);
+      tester.view.devicePixelRatio = 1;
+      addTearDown(tester.view.reset);
+      final s = ProgressStore();
+      for (var i = 0; i < 12; i++) {
+        await addAttempt(s, 'marche', i < 6 ? 3 : 0, kinds: i < 6 ? {'agreement': 3} : {}, lessons: i < 6 ? ['m7l3'] : []);
+      }
+      await tester.pumpWidget(SettingsScope(
+        settings: AppSettings(),
+        child: ProgressScope(store: s, child: const MaterialApp(home: DictationStatsScreen())),
+      ));
+      expect(find.text('12'), findsWidgets);
+      expect(find.textContaining('En progrès'), findsOneWidget);
+      expect(find.text('Accord'), findsOneWidget);
+      expect(find.text(lessonById('m7l3')!.title), findsOneWidget);
+      expect(find.byType(Tooltip), findsNWidgets(12));
+    });
+  });
+
   group('révision des mots ratés', () {
     test('une clé de dictée redonne le groupe de mots à réécrire', () {
       final voisins = dictationById('voisins')!;
@@ -497,6 +653,8 @@ void main() {
       final settings = AppSettings();
       await tester.pumpWidget(wrap(DictationHubScreen(engine: FakeEngine(), wait: never), settings: settings));
       expect(find.text('Niveau 1 — Fondations'), findsWidgets);
+      expect(find.byKey(const Key('dictation-stats')), findsNothing);
+      expect(find.textContaining('variantes générées'), findsOneWidget);
       await tester.tap(find.text('Lent'));
       await tester.pump();
       expect(settings.dictationPace, DictationPace.slow);

@@ -1,7 +1,9 @@
 import 'dart:math';
 
+import '../data/dictation_templates.dart';
 import '../data/dictations.dart';
 import '../models/dictation.dart';
+import '../models/dictation_template.dart';
 import 'alignment.dart';
 import 'progress.dart';
 import 'rectifications.dart';
@@ -831,45 +833,68 @@ int suggestedDictationLevel(ProgressStore s) {
 /// Niveau actuel de l'utilisateur en dictée.
 int currentDictationLevel(ProgressStore s) => s.dictationLevel ?? suggestedDictationLevel(s);
 
-/// Choisit la prochaine dictée : au niveau actuel, d'abord celles jamais faites,
-/// puis les plus anciennes ; avec [targetTraps], celles qui travaillent le plus
-/// les règles que l'utilisateur rate (niveaux voisins compris).
+/// Variante jamais faite d'un modèle (au hasard), ou une variante au hasard.
+Dictation freshVariant(ProgressStore s, DictationTemplate t, Random r) {
+  for (var tries = 0; tries < 30; tries++) {
+    final v = r.nextInt(t.variantCount);
+    if (!s.dictationRecords.containsKey(t.variantId(v))) return t.build(v);
+  }
+  return t.build(r.nextInt(t.variantCount));
+}
+
+/// Nombre de dictées faites à partir d'un modèle.
+int templateUses(ProgressStore s, DictationTemplate t) {
+  final prefix = '$generatedPrefix${t.id}:';
+  return s.dictationRecords.keys.where((k) => k.startsWith(prefix)).length;
+}
+
+/// Choisit la prochaine dictée : au niveau actuel, d'abord les textes rédigés
+/// jamais faits, puis des variantes générées (modèle le moins pratiqué) ; avec
+/// [targetTraps], le texte ou le modèle qui travaille le plus les règles que
+/// l'utilisateur rate (niveaux voisins compris).
 Dictation nextDictation(ProgressStore s, {bool targetTraps = false, Random? rng, int? level}) {
   final r = rng ?? Random();
   final lvl = level ?? currentDictationLevel(s);
   final last = s.dictationHistory.isEmpty ? null : s.dictationHistory.last.id;
-
-  int age(Dictation d) {
-    final rec = s.dictationRecords[d.id];
-    if (rec == null) return 1 << 20; // jamais faite : prioritaire
-    final day = DateTime.tryParse(rec.lastDay);
-    return day == null ? 0 : DateTime.now().difference(day).inDays;
-  }
+  final lastTemplate = last == null ? null : templateOf(last)?.id;
 
   if (targetTraps && s.trapScores.isNotEmpty) {
-    final candidates = allDictations.where((d) => (d.level - lvl).abs() <= 1 && d.id != last).toList();
-    double score(Dictation d) {
+    double bonus(int level) => level == lvl ? 1.2 : 1.0;
+    final written = allDictations.where((d) => (d.level - lvl).abs() <= 1 && d.id != last).toList();
+    double scoreWritten(Dictation d) {
       var sc = 0.0;
       for (final n in d.notes.values) {
         sc += s.trapScores[n.lesson] ?? 0;
       }
-      // Légère préférence pour le niveau actuel et les dictées pas encore réussies.
-      if (d.level == lvl) sc *= 1.2;
       final rec = s.dictationRecords[d.id];
-      if (rec != null && rec.best <= passMarkFor(d.level)) sc *= 0.7;
-      return sc;
+      if (rec != null) sc *= rec.best <= passMarkFor(d.level) ? 0.5 : 0.8;
+      return sc * bonus(d.level);
     }
 
-    candidates.shuffle(r);
-    candidates.sort((a, b) => score(b).compareTo(score(a)));
-    if (candidates.isNotEmpty && score(candidates.first) > 0) return candidates.first;
+    final templates = dictationTemplates.where((t) => (t.level - lvl).abs() <= 1 && t.id != lastTemplate).toList();
+    double scoreTemplate(DictationTemplate t) {
+      var sc = 0.0;
+      t.lessonWeights.forEach((lesson, w) => sc += (s.trapScores[lesson] ?? 0) * w);
+      return sc * bonus(t.level);
+    }
+
+    written.shuffle(r);
+    written.sort((a, b) => scoreWritten(b).compareTo(scoreWritten(a)));
+    templates.shuffle(r);
+    templates.sort((a, b) => scoreTemplate(b).compareTo(scoreTemplate(a)));
+    final bestWritten = written.isEmpty ? 0.0 : scoreWritten(written.first);
+    final bestTemplate = templates.isEmpty ? 0.0 : scoreTemplate(templates.first);
+    if (bestTemplate > bestWritten && bestTemplate > 0) return freshVariant(s, templates.first, r);
+    if (bestWritten > 0) return written.first;
   }
 
-  var pool = dictationsOfLevel(lvl).where((d) => d.id != last).toList();
-  if (pool.isEmpty) pool = dictationsOfLevel(lvl);
-  pool.shuffle(r);
-  pool.sort((a, b) => age(b).compareTo(age(a)));
-  return pool.first;
+  final fresh = dictationsOfLevel(lvl).where((d) => !s.dictationRecords.containsKey(d.id)).toList();
+  if (fresh.isNotEmpty) return fresh[r.nextInt(fresh.length)];
+  var templates = templatesOfLevel(lvl).where((t) => t.id != lastTemplate).toList();
+  if (templates.isEmpty) templates = templatesOfLevel(lvl);
+  templates.shuffle(r);
+  templates.sort((a, b) => templateUses(s, a).compareTo(templateUses(s, b)));
+  return freshVariant(s, templates.first, r);
 }
 
 /// Enregistre une dictée corrigée : niveau, pièges, carnet d'erreurs, XP.
@@ -888,6 +913,7 @@ Future<DictationOutcome> recordDictationResult(ProgressStore s, DictationCorrect
       errorLessons: c.errorLessons,
       masteredLessons: c.masteredLessons,
       reviewKeys: c.reviewKeys,
+      errorKinds: {for (final e in c.byKind) e.key.name: e.value},
       now: now,
     );
 

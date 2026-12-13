@@ -1,5 +1,8 @@
+import 'dart:math';
+
 import 'package:flutter/material.dart';
 
+import '../data/dictation_templates.dart';
 import '../data/dictations.dart';
 import '../main.dart';
 import '../models/dictation.dart';
@@ -8,6 +11,7 @@ import '../services/progress.dart';
 import '../services/settings.dart';
 import '../services/speech.dart';
 import 'dictation_screen.dart';
+import 'dictation_stats_screen.dart';
 
 /// Accueil des dictées orales : niveau, dictée adaptée, réglages et historique.
 class DictationHubScreen extends StatelessWidget {
@@ -69,6 +73,17 @@ class DictationHubScreen extends StatelessWidget {
               ]),
             ),
           ),
+          if (store.dictationHistory.isNotEmpty)
+            Card(
+              child: ListTile(
+                key: const Key('dictation-stats'),
+                leading: const Icon(Icons.insights),
+                title: const Text('Mes progrès'),
+                subtitle: const Text('Évolution de vos fautes, types de fautes, règles à retravailler.'),
+                trailing: const Icon(Icons.chevron_right),
+                onTap: () => Navigator.of(context).push(MaterialPageRoute<void>(builder: (_) => const DictationStatsScreen())),
+              ),
+            ),
           const SizedBox(height: 12),
           FilledButton.icon(
             key: const Key('dictation-adapted'),
@@ -140,6 +155,10 @@ class DictationHubScreen extends StatelessWidget {
           ],
           const SizedBox(height: 16),
           Text('Toutes les dictées', style: t.titleMedium),
+          const SizedBox(height: 4),
+          Text('${allDictations.length} textes rédigés et $generatedDictationCount variantes générées à partir de '
+              '${dictationTemplates.length} modèles : le sujet change (« la voisine », « les voisins »…), et avec lui tous les accords.',
+              style: t.bodySmall),
           const SizedBox(height: 6),
           for (final level in dictationLevels)
             Card(
@@ -150,6 +169,14 @@ class DictationHubScreen extends StatelessWidget {
                 title: Text('Niveau ${level.number} — ${level.name}'),
                 subtitle: Text(_levelSummary(store, level.number)),
                 children: [
+                  for (final tpl in templatesOfLevel(level.number))
+                    ListTile(
+                      leading: const Icon(Icons.auto_awesome),
+                      title: Text(tpl.title),
+                      subtitle: Text('${tpl.variantCount} variantes · ${templateUses(store, tpl)} faite${templateUses(store, tpl) > 1 ? 's' : ''}'),
+                      trailing: const Icon(Icons.shuffle),
+                      onTap: () => _open(context, freshVariant(store, tpl, Random())),
+                    ),
                   for (final d in dictationsOfLevel(level.number))
                     ListTile(
                       title: Text(d.title),
@@ -169,7 +196,8 @@ class DictationHubScreen extends StatelessWidget {
     final list = dictationsOfLevel(level);
     final done = list.where((d) => s.dictationRecords.containsKey(d.id)).length;
     final perfect = list.where((d) => s.dictationRecords[d.id]?.best == 0).length;
-    return '${list.length} textes · $done faits · $perfect sans faute';
+    final variants = templatesOfLevel(level).fold<int>(0, (a, t) => a + t.variantCount);
+    return '${list.length} textes + $variants variantes · $done textes faits · $perfect sans faute';
   }
 
   static String _frenchDay(String day) {

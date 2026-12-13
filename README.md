@@ -59,10 +59,11 @@ L'application ne vous laisse jamais sans suite :
 Le cœur de l'entraînement pour viser le zéro faute : **l'application dicte, vous écrivez directement dans l'écran, puis tout est corrigé et expliqué** (Outils → Dictées orales, ou Exercices à volonté).
 
 - **Comme en classe** : première lecture du texte entier, puis dictée **groupe par groupe** (4 à 7 mots, jamais coupés après « le », « que » ou un auxiliaire), chaque groupe lu lentement deux fois **avec la ponctuation** (« virgule », « point », « deux-points »…), et relecture finale. La pause pour écrire **s'allonge tant que vous tapez**. Pause, répétition, groupe précédent ou suivant à tout moment. Le correcteur du clavier est désactivé.
-- **26 textes sur 4 niveaux** : Fondations (présent, homophones de base), Intermédiaire (imparfait, futur, participe avec être), Avancé (participe avec avoir et pronominaux, subjonctif, *quel que*, *quoique*), Expert (passé simple, participe suivi d'un infinitif, couleurs composées, nombres, *demi*, *se succéder*, *quoi qu'en disent*…). De 29 à 70 mots. Chaque accord est audible ou déductible du sens.
+- **26 textes rédigés et 1 920 variantes générées**, sur 4 niveaux. Les variantes viennent de 12 modèles écrits à la main (colis, randonnée, repas de fête, vacances, nouveau bureau, concours, dossier incomplet, réunion reportée, bilan d'équipe, tempête, maison de famille, courrier officiel) : le sujet change (« le voisin », « la voisine », « les voisins », « les voisines », « le rapport », « les factures »…) et **tous les accords suivent**, chacun avec son explication exacte ; chaque emplacement propose aussi plusieurs phrases. Une fois les textes rédigés d'un niveau terminés, l'application propose des variantes jamais faites, en alternant les modèles. Les textes rédigés : Fondations (présent, homophones de base), Intermédiaire (imparfait, futur, participe avec être), Avancé (participe avec avoir et pronominaux, subjonctif, *quel que*, *quoique*), Expert (passé simple, participe suivi d'un infinitif, couleurs composées, nombres, *demi*, *se succéder*, *quoi qu'en disent*…). De 29 à 70 mots. Chaque accord est audible ou déductible du sens.
 - **Correction détaillée** : texte corrigé avec les fautes en rouge, puis chaque faute **classée** (accord, homophone, accent, terminaison verbale, majuscule, ponctuation, trait d'union, orthographe d'usage, mot oublié ou en trop) et **expliquée** : 279 mots pièges sont annotés avec leur règle, les autres fautes sont analysées automatiquement (ex. : *invité* → *invités* après « avoir » : COD placé avant ?). Un bouton ouvre la leçon correspondante. Les graphies rectifiées de 1990 sont acceptées.
 - **Niveau adaptatif** : niveau de départ conseillé d'après l'examen blanc ou le diagnostic ; **deux dictées réussies d'affilée** (au plus 1 faute, 2 au niveau Expert) font monter d'un niveau ; deux dictées très difficiles (6 fautes ou plus) font redescendre ; réussir un texte plus difficile fait passer directement à son niveau.
-- **Dictée ciblée sur mes pièges** : choisit le texte qui travaille le plus les règles que vous ratez.
+- **Dictée ciblée sur mes pièges** : choisit le texte ou le modèle qui travaille le plus les règles que vous ratez.
+- **Mes progrès** : fautes par dictée (graphique des 30 dernières, détail au toucher), fautes pour 100 mots et évolution (5 dernières dictées comparées aux 5 précédentes), évolution par type de faute (accord, homophone, accent…), et les règles les plus ratées avec un accès direct à la leçon.
 - **Tout est réutilisé** : chaque faute alimente « Mes pièges » ; les mots ratés entrent dans le carnet d'erreurs et reviennent en révision sous forme de **mini-dictée** du groupe de mots concerné ; le plan du jour propose une dictée tous les deux jours.
 - Réglages : temps pour écrire (lent, normal, rapide), ponctuation dictée ou non (si elle ne l'est pas, elle ne compte pas), groupes lus une ou deux fois.
 
@@ -130,6 +131,7 @@ lib/
     curriculum.dart         ordre du parcours, index des exercices
     bank.dart               banque : phrases et textes « 0 à 3 fautes », dictées, copies
     dictations.dart         les 26 dictées orales et leurs mots pièges annotés
+    dictation_templates.dart les 12 modèles de dictées (1 920 variantes)
     reflexes.dart           la question à se poser, pour chaque leçon (« Mes pièges »)
   services/
     progress.dart           XP, série, Leitner, persistance (shared_preferences), code de sauvegarde
@@ -148,6 +150,7 @@ lib/
     speech.dart             lecture à voix haute
     dictation.dart          dictée orale : découpage, correction, classement des fautes, niveau
     dictation_player.dart   déroulé de la dictée (lectures, pauses, pause/reprise)
+    dictation_stats.dart    mes progrès en dictée (évolution, types de fautes, règles)
     alignment.dart          alignement mot à mot d'une saisie et du texte attendu
   screens/ widgets/         interface
 test/
@@ -169,6 +172,7 @@ typed('Nous (manger) ___ ensemble.', ['mangeons'], 'Verbe en -ger : on garde le 
 - Ajoutez une nouvelle leçon dans le module voulu, puis lancez `flutter test` : le test de cohérence vérifie chaque exercice.
 - Ne changez pas l'`id` d'une leçon existante, ni l'ordre des exercices (surtout dans `bank.dart`) : ils servent de clé au carnet d'erreurs.
 - **Dictées orales** : ajoutez une `Dictation` dans `lib/data/dictations.dart` (identifiant unique, niveau 1 à 4, texte, et `notes` : mot du texte → leçon et explication). Écrivez les nombres en lettres et n'utilisez que des accords qu'on entend ou qu'on déduit de la phrase. Le test vérifie que chaque mot annoté existe et que chaque leçon citée existe. Ne changez pas l'identifiant d'une dictée existante, ni la position des mots d'un texte déjà publié (ils servent de clé aux révisions).
+- **Modèles de dictées** (`lib/data/dictation_templates.dart`) : `{A}` insère le sujet ; `[il|elle|ils|elles@A]` choisit la forme selon le genre et le nombre du sujet (ou `[a|ont@A]` selon le nombre) ; `#m7l2` en fait un mot piège rattaché à une leçon, avec une explication générée ou personnalisée (`#m7l3:COD « que » (= {S}) placé avant avoir : {gn}.`). Choisissez des sujets dont le genre s'entend (« les voisines », pas « les employées »). N'ajoutez des phrases et des sujets qu'à la fin des listes. Le test vérifie chacune des variantes.
 
 ## Choix de conception issus de la recherche
 
@@ -192,7 +196,10 @@ typed('Nous (manger) ___ ensemble.', ['mangeons'], 'Verbe en -ger : on garde le 
 - [x] Dictée orale : écouter, écrire dans l'application, correction expliquée, niveau adaptatif, dictée ciblée sur les pièges
 - [x] APK Android téléchargeable depuis la CI
 - [ ] Version web (GitHub Pages) pour s'entraîner sur ordinateur
-- [ ] Davantage de dictées Expert (textes administratifs et littéraires)
+- [x] Plus de 1 000 dictées (variantes générées à partir de modèles rédigés)
+- [x] Suivi des progrès en dictée (graphique, types de fautes, règles à revoir)
+- [ ] Davantage de modèles Expert (textes administratifs et littéraires)
+- [ ] Dicter ses propres textes
 - [ ] Police spécifique dyslexie (à évaluer : les études ne montrent pas d'effet net, d'où le choix des espacements)
 - [ ] Synchronisation automatique entre appareils (nécessiterait un compte et un serveur)
 - [ ] Relecture du contenu par un enseignant de français

@@ -78,7 +78,15 @@ class DictationRecord {
 
 /// Une dictée passée (historique).
 class DictationAttempt {
-  const DictationAttempt({required this.id, required this.day, required this.fautes, required this.words, required this.level});
+  const DictationAttempt({
+    required this.id,
+    required this.day,
+    required this.fautes,
+    required this.words,
+    required this.level,
+    this.kinds = const {},
+    this.lessons = const {},
+  });
   final String id;
   final String day;
   final int fautes;
@@ -87,13 +95,29 @@ class DictationAttempt {
   /// Niveau de l'utilisateur après cette dictée.
   final int level;
 
-  Map<String, dynamic> toJson() => {'i': id, 'd': day, 'f': fautes, 'w': words, 'l': level};
+  /// Fautes par catégorie (nom de la catégorie → nombre).
+  final Map<String, int> kinds;
+
+  /// Fautes par leçon (identifiant → nombre).
+  final Map<String, int> lessons;
+
+  Map<String, dynamic> toJson() => {
+        'i': id,
+        'd': day,
+        'f': fautes,
+        'w': words,
+        'l': level,
+        if (kinds.isNotEmpty) 'k': kinds,
+        if (lessons.isNotEmpty) 'e': lessons,
+      };
   factory DictationAttempt.fromJson(Map<String, dynamic> j) => DictationAttempt(
         id: j['i'] as String,
         day: j['d'] as String,
         fautes: j['f'] as int,
         words: j['w'] as int,
         level: j['l'] as int,
+        kinds: (j['k'] as Map<String, dynamic>? ?? {}).map((k, v) => MapEntry(k, v as int)),
+        lessons: (j['e'] as Map<String, dynamic>? ?? {}).map((k, v) => MapEntry(k, v as int)),
       );
 }
 
@@ -119,7 +143,7 @@ class DictationOutcome {
 }
 
 /// Taille de l'historique des dictées.
-const int dictationHistorySize = 30;
+const int dictationHistorySize = 100;
 
 /// Progression de l'utilisateur, persistée localement.
 class ProgressStore extends ChangeNotifier {
@@ -407,6 +431,7 @@ class ProgressStore extends ChangeNotifier {
     List<String> errorLessons = const [],
     List<String> masteredLessons = const [],
     List<String> reviewKeys = const [],
+    Map<String, int> errorKinds = const {},
     DateTime? now,
   }) async {
     final t = now ?? DateTime.now();
@@ -460,7 +485,19 @@ class ProgressStore extends ChangeNotifier {
       attempts: (rec?.attempts ?? 0) + 1,
       lastDay: today,
     );
-    dictationHistory.add(DictationAttempt(id: id, day: today, fautes: fautes, words: words, level: level));
+    final lessonCounts = <String, int>{};
+    for (final l in errorLessons) {
+      lessonCounts[l] = (lessonCounts[l] ?? 0) + 1;
+    }
+    dictationHistory.add(DictationAttempt(
+      id: id,
+      day: today,
+      fautes: fautes,
+      words: words,
+      level: level,
+      kinds: errorKinds,
+      lessons: lessonCounts,
+    ));
     while (dictationHistory.length > dictationHistorySize) {
       dictationHistory.removeAt(0);
     }

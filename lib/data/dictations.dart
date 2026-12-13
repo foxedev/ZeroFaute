@@ -1,4 +1,6 @@
 import '../models/dictation.dart';
+import '../models/dictation_template.dart';
+import 'dictation_templates.dart';
 
 // Dictées du mode oral, du niveau 1 (Fondations) au niveau 4 (Expert).
 //
@@ -576,6 +578,7 @@ final List<Dictation> allDictations = [
 ];
 
 Dictation? dictationById(String id) {
+  if (id.startsWith(generatedPrefix)) return generatedDictation(id);
   for (final d in allDictations) {
     if (d.id == id) return d;
   }
@@ -583,3 +586,20 @@ Dictation? dictationById(String id) {
 }
 
 List<Dictation> dictationsOfLevel(int level) => [for (final d in allDictations) if (d.level == level) d];
+
+/// Dictée générée à partir de son identifiant « g:modèle:variante ».
+Dictation? generatedDictation(String id) {
+  final parts = id.split(':');
+  if (parts.length != 3 || '${parts[0]}:' != generatedPrefix) return null;
+  final t = templateById(parts[1]);
+  final v = int.tryParse(parts[2]);
+  if (t == null || v == null || v < 0 || v >= t.variantCount) return null;
+  return t.build(v);
+}
+
+/// Modèle d'une dictée générée (null pour une dictée rédigée).
+DictationTemplate? templateOf(String dictationId) {
+  if (!dictationId.startsWith(generatedPrefix)) return null;
+  final parts = dictationId.split(':');
+  return parts.length == 3 ? templateById(parts[1]) : null;
+}
